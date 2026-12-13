@@ -1,0 +1,29 @@
+# Construit l'application Android dans le cloud de GitHub : aucun Android Studio nécessaire.
+# Résultat : un fichier APK à télécharger dans l'onglet « Actions » du dépôt, à installer sur un téléphone Android.
+name: Android APK
+on:
+  workflow_dispatch:        # bouton « Run workflow » dans l'onglet Actions
+  push:
+    branches: [main]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - name: Icône et écrans de lancement (si assets/icon-only.png existe)
+        run: |
+          if [ -f assets/icon-only.png ]; then npx capacitor-assets generate --android --iconBackgroundColor '#07050a' --splashBackgroundColor '#07050a'; fi
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Compiler l'APK de test (signé avec la clé de debug)
+        working-directory: android
+        run: ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: merge-and-tower-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk

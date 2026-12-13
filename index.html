@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Meldkeep</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;background:#07050a;overflow:hidden;overscroll-behavior:none}
+body{display:flex;align-items:center;justify-content:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box}
+canvas{display:block;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Meldkeep"></canvas>
+<!-- Le jeu (scripts classiques, copiés tels quels depuis public/) -->
+<script src="./game/logic.js"></script>
+<script src="./game/meta.js"></script>
+<script src="./game/td.js"></script>
+<script src="./game/audio.js"></script>
+<script src="./game/render.js"></script>
+<!-- Pont avec le natif : pubs AdMob, achats RevenueCat, consentement RGPD -->
+<script type="module" src="./src/platform.js"></script>
+</body>
+</html>
