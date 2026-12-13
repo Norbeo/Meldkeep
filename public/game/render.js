@@ -273,16 +273,16 @@ function slotAt(p, rad) {
 const TIERS = [null, { n: 0 }, { n: 0 }, { n: 1, c: '#cfd8e6' }, { n: 1, c: '#cfd8e6' }, { n: 2, c: '#f0c35a' }, { n: 2, c: '#f0c35a' }, { n: 3, c: '#ff8a3d' }, { n: 4, c: '#ffe27a' }];
 function drawAura(tier, T, t, lvl) {
   if (!tier.n) return;
-  const r = 24 + tier.n * 3 + (lvl % 2) * 2, pul = 0.75 + 0.25 * Math.sin(t * 3);
+  const r = 24 + tier.n * 4 + (lvl % 2) * 2, pul = 0.75 + 0.25 * Math.sin(t * 3);
   const g = ctx.createRadialGradient(0, 2, 4, 0, 2, r + 10);
-  g.addColorStop(0, tier.c + (tier.n >= 3 ? 'aa' : '66')); g.addColorStop(0.6, T.color + '33'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  g.addColorStop(0, T.color + (['', '66', '99', 'cc', 'ee'][tier.n])); g.addColorStop(0.6, T.color + (['', '22', '33', '55', '66'][tier.n])); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.globalAlpha = pul; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 2, r + 10, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
   if (tier.n >= 2) {
     const n = tier.n >= 3 ? 7 : 4;
-    for (let i = 0; i < n; i++) { const ph = (t * 0.55 + i / n) % 1, px = Math.sin(i * 12.9 + t) * 20, py = 22 - ph * 54; ctx.globalAlpha = (1 - ph) * 0.9; ctx.fillStyle = tier.c; ctx.fillRect(px - 1, py, 2, 2); }
+    for (let i = 0; i < n; i++) { const ph = (t * 0.55 + i / n) % 1, px = Math.sin(i * 12.9 + t) * 20, py = 22 - ph * 54; ctx.globalAlpha = (1 - ph) * 0.9; ctx.fillStyle = T.color; ctx.fillRect(px - 1, py, 2, 2); }
     ctx.globalAlpha = 1;
   }
-  if (tier.n === 4) { ctx.save(); ctx.rotate(t * 0.8); ctx.strokeStyle = tier.c; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.arc(0, 2, r + 3, 0, 6.2832); ctx.stroke(); ctx.restore(); ctx.setLineDash([]); }
+  if (tier.n === 4) { ctx.save(); ctx.rotate(t * 0.8); ctx.strokeStyle = T.color; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]); ctx.beginPath(); ctx.arc(0, 2, r + 3, 0, 6.2832); ctx.stroke(); ctx.restore(); ctx.setLineDash([]); }
 }
 function drawUnit(u, cx, cy, lift) {
   const T = TCFG.TYPES[u.type], s = 1 + u.kick * 1.4 + (lift ? 0.12 : 0), t = performance.now() / 1000;
@@ -294,12 +294,12 @@ function drawUnit(u, cx, cy, lift) {
   ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
   // socle
   ctx.beginPath(); ctx.ellipse(0, 12, 22, 9, 0, 0, 6.2832); ctx.fillStyle = 'rgba(8,6,12,0.7)'; ctx.fill();
-  ctx.lineWidth = 1.5 + u.lvl * 0.3; ctx.strokeStyle = u.lvl >= 5 ? tier.c : T.color;
-  if (u.lvl >= 5) { ctx.shadowColor = tier.c; ctx.shadowBlur = 8 + u.lvl; }
+  ctx.lineWidth = 1.5 + u.lvl * 0.3; ctx.strokeStyle = T.color;
+  if (u.lvl >= 5) { ctx.shadowColor = T.color; ctx.shadowBlur = 8 + u.lvl; }
   ctx.stroke(); ctx.shadowBlur = 0;
   drawAura(tier, T, t, u.lvl);
   if (spr) {
-    ctx.save(); ctx.shadowColor = tier.c || T.color; ctx.shadowBlur = u.lvl >= 3 ? 4 + u.lvl * 1.5 : 0;
+    ctx.save(); ctx.shadowColor = T.color; ctx.shadowBlur = u.lvl >= 3 ? 5 + u.lvl * 2 : 0;
     const bob = (tier.n >= 3 ? Math.sin(t * 2.4) * 1.2 : 0) + Math.sin(t * 1.8 + u.id) * 0.8, h = 50 + u.lvl * 1.3;
     // 2.5D : le défenseur se tourne vers sa cible (flip progressif), recule au tir et se penche selon la direction
     const want = u.ang !== undefined && Math.cos(u.ang) < -0.05 ? -1 : 1;
@@ -314,13 +314,13 @@ function drawUnit(u, cx, cy, lift) {
     if (ev > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ev * 0.9; drawSprite(spr, 0, -h / 2, h); }
     ctx.restore();
     ctx.restore();
-    if (ev > 0) { ctx.save(); ctx.globalAlpha = ev; ctx.strokeStyle = tier.c || '#f0c35a'; ctx.lineWidth = 3 * ev + 1; ctx.beginPath(); ctx.arc(0, -4, 10 + (1 - ev) * 34, 0, 6.2832); ctx.stroke(); ctx.restore(); }
+    if (ev > 0) { ctx.save(); ctx.globalAlpha = ev; ctx.strokeStyle = T.color; ctx.lineWidth = 3 * ev + 1; ctx.beginPath(); ctx.arc(0, -4, 10 + (1 - ev) * 34, 0, 6.2832); ctx.stroke(); ctx.restore(); }
   }
   const stars = Math.min(u.lvl - 1, 7);
-  for (let i = 0; i < stars; i++) { ctx.fillStyle = tier.c || '#9aa'; ctx.beginPath(); ctx.arc(-17 + i * 5.2, -41, 1.9, 0, 6.2832); ctx.fill(); }
+  for (let i = 0; i < stars; i++) { ctx.fillStyle = T.color; ctx.beginPath(); ctx.arc(-17 + i * 5.2, -41, 1.9, 0, 6.2832); ctx.fill(); }
   if (u.lvl === 8) emoji('👑', 0, -48, 14, true);
   ctx.beginPath(); ctx.arc(17, 13, 9, 0, 6.2832); ctx.fillStyle = '#0d0a12'; ctx.fill();
-  ctx.lineWidth = 1.5; ctx.strokeStyle = tier.c || T.color; ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = T.color; ctx.stroke();
   text(String(u.lvl), 17, 13.5, 11, '#fff', 'center', '700');
   ctx.restore();
 }
@@ -887,20 +887,20 @@ function hasPair(u) {
 const TIERS = [null, { n: 0 }, { n: 0 }, { n: 1, c: '#cfd8e6' }, { n: 1, c: '#cfd8e6' }, { n: 2, c: '#f0c35a' }, { n: 2, c: '#f0c35a' }, { n: 3, c: '#ff8a3d' }, { n: 4, c: '#ffe27a' }];
 function drawAura(tier, T, t, lvl) {
   if (!tier.n) return;
-  const r = 24 + tier.n * 3 + (lvl % 2) * 2, pul = 0.75 + 0.25 * Math.sin(t * 3);
+  const r = 24 + tier.n * 4 + (lvl % 2) * 2, pul = 0.75 + 0.25 * Math.sin(t * 3);
   const g = ctx.createRadialGradient(0, 2, 4, 0, 2, r + 10);
-  g.addColorStop(0, tier.c + (tier.n >= 3 ? 'aa' : '66')); g.addColorStop(0.6, T.color + '33'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  g.addColorStop(0, T.color + (['', '66', '99', 'cc', 'ee'][tier.n])); g.addColorStop(0.6, T.color + (['', '22', '33', '55', '66'][tier.n])); g.addColorStop(1, 'rgba(0,0,0,0)');
   ctx.globalAlpha = pul; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 2, r + 10, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
   if (tier.n >= 2) {                                   // braises qui montent
     const n = tier.n >= 3 ? 7 : 4;
     for (let i = 0; i < n; i++) {
       const ph = (t * 0.55 + i / n) % 1, px = Math.sin(i * 12.9 + t) * 20, py = 26 - ph * 54;
-      ctx.globalAlpha = (1 - ph) * 0.9; ctx.fillStyle = tier.c; ctx.fillRect(px - 1, py, 2, 2);
+      ctx.globalAlpha = (1 - ph) * 0.9; ctx.fillStyle = T.color; ctx.fillRect(px - 1, py, 2, 2);
     }
     ctx.globalAlpha = 1;
   }
   if (tier.n === 4) {                                  // halo de runes qui tourne
-    ctx.save(); ctx.rotate(t * 0.8); ctx.strokeStyle = tier.c; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]);
+    ctx.save(); ctx.rotate(t * 0.8); ctx.strokeStyle = T.color; ctx.lineWidth = 1.5; ctx.setLineDash([4, 5]);
     ctx.beginPath(); ctx.arc(0, 2, r + 3, 0, 6.2832); ctx.stroke(); ctx.restore(); ctx.setLineDash([]);
   }
 }
@@ -915,29 +915,29 @@ function drawUnit(u, cx, cy, lift) {
   u._rk = rank;
   const ev = u._ft ? Math.max(0, 1 - (now - u._ft) / 700) : 0;
   ctx.fillStyle = spr ? 'rgba(20,14,28,0.55)' : '#211a2b'; ctx.fill();
-  if (u.lvl >= 5) { ctx.shadowColor = tier.c || T.color; ctx.shadowBlur = 8 + u.lvl; }
-  ctx.lineWidth = 1.5 + u.lvl * 0.35; ctx.strokeStyle = u.lvl >= 5 ? tier.c : T.color; ctx.stroke();
+  if (u.lvl >= 5) { ctx.shadowColor = T.color; ctx.shadowBlur = 8 + u.lvl; }
+  ctx.lineWidth = 1.5 + u.lvl * 0.35; ctx.strokeStyle = T.color; ctx.stroke();
   ctx.shadowBlur = 0;
   if (spr) {
     ctx.save(); rr(-CW / 2 + 6, -CH / 2 + 5, CW - 12, CH - 10, 10); ctx.clip();
     drawAura(tier, T, t, u.lvl);
     ctx.restore();
-    ctx.save(); ctx.shadowColor = tier.c || T.color; ctx.shadowBlur = u.lvl >= 3 ? 4 + u.lvl * 1.5 : 0;
+    ctx.save(); ctx.shadowColor = T.color; ctx.shadowBlur = u.lvl >= 3 ? 5 + u.lvl * 2 : 0;
     const bob = tier.n >= 3 ? Math.sin(t * 2.4) * 1.2 : 0;
     drawSprite(spr, 0, -3 + bob, 52 + u.lvl * 1.3);                 // le héros grandit à chaque niveau
     if (ev > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ev * 0.9; drawSprite(spr, 0, -3 + bob, 52 + u.lvl * 1.3); }
     ctx.restore();
     if (ev > 0) {                                         // onde de choc dorée
-      ctx.save(); ctx.globalAlpha = ev; ctx.strokeStyle = tier.c || '#f0c35a'; ctx.lineWidth = 3 * ev + 1;
+      ctx.save(); ctx.globalAlpha = ev; ctx.strokeStyle = T.color; ctx.lineWidth = 3 * ev + 1;
       ctx.beginPath(); ctx.arc(0, 0, 10 + (1 - ev) * 34, 0, 6.2832); ctx.stroke(); ctx.restore();
     }
   } else emoji(T.glyph, 0, -2, 24 + u.lvl * 0.8);
   // étoiles de rang (une par fusion au-delà du niveau 1)
   const stars = Math.min(u.lvl - 1, 7);
-  for (let i = 0; i < stars; i++) { const sx = -CW / 2 + 12 + i * 5.2, sy = -CH / 2 + 12; ctx.fillStyle = tier.c || '#9aa'; ctx.beginPath(); ctx.arc(sx, sy, 1.9, 0, 6.2832); ctx.fill(); }
+  for (let i = 0; i < stars; i++) { const sx = -CW / 2 + 12 + i * 5.2, sy = -CH / 2 + 12; ctx.fillStyle = T.color; ctx.beginPath(); ctx.arc(sx, sy, 1.9, 0, 6.2832); ctx.fill(); }
   if (u.lvl === 8) emoji('👑', 0, -CH / 2 + 7, 15, true);
   ctx.beginPath(); ctx.arc(CW / 2 - 14, CH / 2 - 13, 9, 0, 6.2832); ctx.fillStyle = '#0d0a12'; ctx.fill();
-  ctx.lineWidth = 1.5; ctx.strokeStyle = tier.c || T.color; ctx.stroke();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = T.color; ctx.stroke();
   text(String(u.lvl), CW / 2 - 14, CH / 2 - 12.5, 12, '#fff', 'center', '700');
   ctx.restore();
 }
