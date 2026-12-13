@@ -1120,7 +1120,7 @@ function finishAd() { const k = ad.kind; ad = null; grantAd(k); }
 /* ---------- Illustrations peintes (facultatives : le jeu garde un décor de secours) ---------- */
 const art = {};
 function loadArt(name) { const im = new Image(); im.onload = () => { art[name] = im; }; im.onerror = () => {}; im.src = 'assets/' + name; }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(loadArt);
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(loadArt);
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -1259,10 +1259,11 @@ function drawUnit(u, cx, cy, lift) {
   const ev = u._ft ? Math.max(0, 1 - (now - u._ft) / 700) : 0;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
   // socle
-  ctx.beginPath(); ctx.ellipse(0, 12, 22, 9, 0, 0, 6.2832); ctx.fillStyle = 'rgba(8,6,12,0.7)'; ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, 12, 22, 9, 0, 0, 6.2832);
+  if (art['socle1.png'] && !lift) { ctx.globalAlpha = 0.85; } else { ctx.fillStyle = 'rgba(8,6,12,0.7)'; ctx.fill(); }
   ctx.lineWidth = 1.5 + u.lvl * 0.3; ctx.strokeStyle = T.color;
   if (u.lvl >= 5) { ctx.shadowColor = T.color; ctx.shadowBlur = 8 + u.lvl; }
-  ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
   drawAura(tier, T, t, u.lvl);
   if (spr) {
     ctx.save(); ctx.shadowColor = T.color; ctx.shadowBlur = u.lvl >= 3 ? 5 + u.lvl * 2 : 0;
@@ -1295,15 +1296,31 @@ function rangeRing(u, x, y, merge) {
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, R0, 0, 6.2832);
   ctx.fillStyle = col + '18'; ctx.fill(); ctx.setLineDash([6, 6]); ctx.lineWidth = 1.5; ctx.strokeStyle = col + 'aa'; ctx.stroke(); ctx.restore();
 }
+function socleAt(img, x, y, w, a) {
+  const h = w * img.height / img.width;
+  ctx.globalAlpha = a; ctx.drawImage(img, x - w / 2, y + 11 - h * 0.38, w, h); ctx.globalAlpha = 1;
+}
 function drawSlots() {
   const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 260), dragU = drag ? game.units[drag.i] : null;
   const over = drag ? slotAt(drag, 34) : -1;
+  const S1 = art['socle1.png'], S2 = art['socle2.png'], S3 = art['socle3.png'];
   game.map.slots.forEach((s, i) => {
+    const u = game.units[i];
+    const pair = u && !drag && game.units.some((o, j) => j !== i && game.canMerge(u, o));
+    const target = dragU && over === i && i !== drag.i;
+    if (S1) {
+      socleAt(S1, s.x, s.y, 58, 1);
+      if (pair && S2) socleAt(S2, s.x, s.y, 58, 0.35 + 0.65 * pulse);
+      if (target) {
+        if (game.canMerge(dragU, u) && S3) socleAt(S3, s.x, s.y, 62, 1);
+        else { ctx.beginPath(); ctx.ellipse(s.x, s.y + 12, 29, 14, 0, 0, 6.2832); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2.5; ctx.stroke(); }
+      }
+      return;
+    }
     ctx.beginPath(); ctx.ellipse(s.x, s.y + 12, 25, 11, 0, 0, 6.2832);
     ctx.fillStyle = 'rgba(12,9,18,0.62)'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = 'rgba(201,161,90,0.55)'; ctx.stroke();
-    const u = game.units[i];
-    if (u && !drag && game.units.some((o, j) => j !== i && game.canMerge(u, o))) { ctx.beginPath(); ctx.ellipse(s.x, s.y + 12, 28, 13, 0, 0, 6.2832); ctx.strokeStyle = 'rgba(230,195,110,' + (0.25 + 0.5 * pulse) + ')'; ctx.lineWidth = 2; ctx.stroke(); }
-    if (dragU && over === i && i !== drag.i) { ctx.beginPath(); ctx.ellipse(s.x, s.y + 12, 29, 14, 0, 0, 6.2832); ctx.strokeStyle = game.canMerge(dragU, u) ? '#7ee081' : 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3; ctx.stroke(); }
+    if (pair) { ctx.beginPath(); ctx.ellipse(s.x, s.y + 12, 28, 13, 0, 0, 6.2832); ctx.strokeStyle = 'rgba(230,195,110,' + (0.25 + 0.5 * pulse) + ')'; ctx.lineWidth = 2; ctx.stroke(); }
+    if (target) { ctx.beginPath(); ctx.ellipse(s.x, s.y + 12, 29, 14, 0, 0, 6.2832); ctx.strokeStyle = game.canMerge(dragU, u) ? '#7ee081' : 'rgba(255,255,255,0.5)'; ctx.lineWidth = 3; ctx.stroke(); }
   });
 }
 function drawUnits() {
