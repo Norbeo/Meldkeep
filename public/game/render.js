@@ -171,7 +171,7 @@ function finishAd() { const k = ad.kind; ad = null; grantAd(k); }
 /* ---------- Illustrations peintes (facultatives : le jeu garde un décor de secours) ---------- */
 const art = {};
 function loadArt(name) { const im = new Image(); im.onload = () => { art[name] = im; }; im.onerror = () => {}; im.src = 'assets/' + name; }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(loadArt);
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(loadArt);
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -600,7 +600,7 @@ function wrap(s, x, y, maxW, size, lh, color, align, left) {
 function bg() {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0c0812'); g.addColorStop(1, '#1b1224');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  if (art['menu.jpg'] && scene !== 'menu') { coverImage(art['menu.jpg'], 0, 0, W, H); ctx.fillStyle = 'rgba(7,5,10,0.82)'; ctx.fillRect(0, 0, W, H); }
+  if (scene !== 'menu') { if (art['fond.jpg']) { coverImage(art['fond.jpg'], 0, 0, W, H); ctx.fillStyle = 'rgba(7,5,10,0.5)'; ctx.fillRect(0, 0, W, H); } else if (art['menu.jpg']) { coverImage(art['menu.jpg'], 0, 0, W, H); ctx.fillStyle = 'rgba(7,5,10,0.82)'; ctx.fillRect(0, 0, W, H); } }
 }
 function ashes(x, y, align) { if (!iconText('ui_flame.png', String(Math.floor(save.cendres)), x, y, 15, '#ff9a4a', align || 'right')) text('🔥 ' + Math.floor(save.cendres), x, y, 15, '#ff9a4a', align || 'right', '700'); }
 const canBuyAny = () => M.UPGRADES.some(u => (save.ups[u.id] || 0) < u.max && save.cendres >= M.upCost(u, save.ups[u.id] || 0));
@@ -716,7 +716,7 @@ function drawMenu() {
   };
   sect('MODE MERGE', 330);
   const mtot = MLEVELS.reduce((q, l) => q + (save.mprog[l.id] || 0), 0);
-  button(R.mstory, 'Histoire Merge', mtot + '/' + MLEVELS.length * 3 + ' étoiles', true, '#2b4a3a');
+  button(R.mstory, 'Aventure', mtot + '/' + MLEVELS.length * 3 + ' étoiles', true, '#2b4a3a');
   const mOK = (save.mprog[1] || 0) > 0;
   button(R.play, mOK ? '∞  Merge infini' : 'Merge infini · finis le niveau 1', mOK && save.best ? 'Record : vague ' + save.best : null, mOK, '#2f4a4a');
   sect('TOWER DEFENSE', 442);
@@ -771,7 +771,7 @@ function medal(x, y, r, open, st, on, pulse, kind, num, boss) {
 
 function drawStory() {
   bg(); { const im = art[storyMode === 'merge' ? 'battle.jpg' : 'map1.jpg']; if (im) { ctx.save(); ctx.globalAlpha = 0.5; coverImage(im, 0, 0, W, 340); ctx.restore(); const gg = ctx.createLinearGradient(0, 240, 0, 340); gg.addColorStop(0, 'rgba(10,7,16,0)'); gg.addColorStop(1, 'rgba(10,7,16,0.95)'); ctx.fillStyle = gg; ctx.fillRect(0, 240, W, 100); } }
-  header(storyMode === 'merge' ? 'Histoire Merge' : 'Histoire'); ashes(W - 14, 28);
+  header(storyMode === 'merge' ? 'Aventure' : 'Histoire'); ashes(W - 14, 28);
   text(storyMode === 'merge' ? 'Remparts de Cendre' : 'Cimetière de Brume', W / 2, 66, 13, '#e6c36e', 'center', '600');
   ctx.save(); ctx.strokeStyle = 'rgba(201,161,90,0.35)'; ctx.lineWidth = 3; ctx.setLineDash([6, 7]); ctx.beginPath();
   SL().forEach((l, i) => { const p = nodePos(i); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke(); ctx.restore();
