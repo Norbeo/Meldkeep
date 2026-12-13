@@ -8,7 +8,7 @@
 
 const CFG = {
   COLS: 5, ROWS: 3, CELL_W: 72, LANE_H: 312, MAX_LVL: 8,
-  WALL_HP: 10, START_GOLD: 30,
+  WALL_HP: 10, START_GOLD: 22,
   DMG_PER_LVL: 2.2, CD_PER_LVL: 0.96,
   TYPES: {
     archer: { name: 'Archer',  glyph: '🏹', color: '#6fbf73', dmg: 6,  cd: 0.55, weight: 4 },
@@ -77,7 +77,7 @@ class Game {
   }
 
   /* ---------- Vagues ---------- */
-  hpOf(w) { return 10 * Math.pow(1.46, w - 1) + 2 * w; }
+  hpOf(w) { return (10 * Math.pow(1.46, w - 1) + 2 * w) * (1 + 6 * Math.max(0, (12 - w) / 11)) * (this.hpMul || 1); }
 
   pickKind(w) {
     const pool = [['skeleton', 5]];
@@ -108,7 +108,7 @@ class Game {
     const hp = this.hpOf(w) * K.hp;
     this.enemies.push({
       id: this.nextId++, kind, col: Math.floor(this.rng() * CFG.COLS),
-      y: -10, hp, maxhp: hp, spd: (20 + Math.min(w, 30) * 0.4) * K.spd,
+      y: -10, hp, maxhp: hp, spd: (20 + Math.min(w, 30) * 0.4) * K.spd * (1 + 0.3 * Math.max(0, (8 - w) / 7)),
       dmg: K.boss ? 5 : 1, boss: !!K.boss, flash: 0,
     });
   }

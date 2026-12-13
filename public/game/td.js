@@ -161,7 +161,7 @@ class TDGame {
   /* ---------- Vagues ---------- */
   hpOf(w) {
     const g = this.level.infinite ? 1.30 : 1.285;
-    return (11 * Math.pow(g, w - 1) + 2 * w) * (this.level.infinite ? 1 : this.level.diff);
+    return (11 * Math.pow(g, w - 1) + 2 * w) * (this.level.infinite ? 1 : this.level.diff) * (this.hpMul || 1);
   }
 
   pool(w) {

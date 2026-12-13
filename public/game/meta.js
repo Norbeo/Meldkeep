@@ -46,7 +46,7 @@ const DAILY = [20, 30, 40, 50, 60, 80, 150];   // récompense par jour de série
 
 function defaultSave() {
   return { v: 2, cendres: 0, ups: {}, best: 0, vip: false, runs: 0, daily: { last: '', streak: 0 },
-    prog: {}, mprog: {}, set: { sfx: true, mus: true, vib: true }, tut: false, spellUsed: false, seen: {}, infOpen: false };
+    prog: {}, mprog: {}, dt: {}, set: { sfx: true, mus: true, vib: true }, tut: false, spellUsed: false, seen: {}, infOpen: false };
 }
 function sanitize(raw) {
   const s = defaultSave();
@@ -60,6 +60,7 @@ function sanitize(raw) {
   }
   if (raw.prog && typeof raw.prog === 'object') for (let i = 1; i <= 40; i++) { const v = Math.min(3, Math.max(0, Math.floor(+raw.prog[i] || 0))); if (v) s.prog[i] = v; }
   if (raw.mprog && typeof raw.mprog === 'object') for (let i = 1; i <= 40; i++) { const v = Math.min(3, Math.max(0, Math.floor(+raw.mprog[i] || 0))); if (v) s.mprog[i] = v; }
+  if (raw.dt && typeof raw.dt === 'object') for (const k of Object.keys(raw.dt)) if (/^[mt]\d{1,2}$/.test(k)) { const v = Math.min(5, Math.max(0, Math.floor(+raw.dt[k] || 0))); if (v) s.dt[k] = v; }
   if (raw.set && typeof raw.set === 'object') for (const k of ['sfx', 'mus', 'vib']) if (raw.set[k] === false) s.set[k] = false;
   s.tut = !!raw.tut; s.spellUsed = !!raw.spellUsed; s.infOpen = !!raw.infOpen;
   if (raw.seen && typeof raw.seen === 'object') for (const k of Object.keys(raw.seen)) if (/^[a-z]{2,12}$/.test(k)) s.seen[k] = 1;

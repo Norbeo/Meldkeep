@@ -71,7 +71,18 @@ const MLEVELS = [
   { id: 7, name: 'Le siège des cendres', waves: 18, reward: 78, story: 'Les cendres tombent du ciel. Le dernier rempart ne tiendra pas longtemps.' },
   { id: 8, name: 'Le roi des cendres', waves: 22, boss: true, reward: 120, story: 'Le roi des morts mène l’assaut final. Tiens jusqu’à l’aube et le royaume est sauvé.' },
 ];
-let storyMode = 'td', paused = false;
+let storyMode = 'td', paused = false, selTier = 0;
+const DIFFS = [
+  { n: 'Normal',    tag: 'Normal',  hp: 1,   rw: 1 },
+  { n: 'Difficile', tag: '+60 %',   hp: 1.6, rw: 1.5 },
+  { n: 'Cauchemar', tag: '+150 %',  hp: 2.5, rw: 2.2 },
+  { n: 'Enfer',     tag: '+300 %',  hp: 4,   rw: 3.2 },
+  { n: 'Apocalypse', tag: '+500 %', hp: 6,   rw: 4.5 },
+];
+const dtKey = L => (storyMode === 'merge' ? 'm' : 't') + L.id;
+const dtOf = L => Math.max(save.dt[dtKey(L)] || 0, (SP()[L.id] || 0) > 0 ? 1 : 0);
+const tierOK = (L, t) => t === 0 ? unlocked(L.id) : ((SP()[L.id] || 0) > 0 && dtOf(L) >= t);
+const tierRect = i => ({ x: 32 + i * 59, y: 540, w: 54, h: 22 });
 
 const SL = () => storyMode === 'merge' ? MLEVELS : LEVELS;
 const SP = () => storyMode === 'merge' ? save.mprog : save.prog;
@@ -90,12 +101,16 @@ let game = new TDGame({ map: MAPDATA.map });
 let scene = 'menu';           // 'menu' | 'story' | 'game' | 'ups' | 'shop' | 'settings'
 let speed = 1, drag = null, ad = null, pay = null, settled = false, selLevel = 0, sel = null, banner = null, wipe = 0;
 const toasts = [];
+function noteRare(list, TY) {
+  for (const u of list) { if (!u) continue; const T = TY[u.type]; if (T && T.rare && !save.seen[u.type]) { save.seen[u.type] = 1; persist(); if (scene === 'game') banner = { s: T.name, sub: 'Défenseur rare découvert !', t: 3 }; else toast('Défenseur rare : ' + T.name + ' !'); if (save.set.vib) buzz(30); break; } }
+}
 function toast(s) { toasts.push({ s, t: 2.4 }); if (toasts.length > 2) toasts.shift(); }
 const unlocked = id => id === 1 || (SP()[id - 1] || 0) > 0;
-function startMerge(L) { paused = false; CL.start(L); settled = false; ad = null; scene = 'classic'; track('run_start', { mode: 'merge', level: L ? L.id : 0, runs: save.runs, vip: save.vip }); }
+function startMerge(L) { paused = false; if (!L) selTier = 0; CL.start(L); settled = false; ad = null; scene = 'classic'; track('run_start', { mode: 'merge', level: L ? L.id : 0, runs: save.runs, vip: save.vip }); }
 function newGame(level) {
   paused = false;
-  game = new TDGame({ level: level || INFINITE, map: MAPDATA.map }); M.applyMeta(game, save);
+  if (!level || level.infinite) selTier = 0;
+  game = new TDGame({ level: level || INFINITE, map: MAPDATA.map }); M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
   settled = false; drag = null; ad = null; sel = null; banner = null; scene = 'game'; speed = 1;
   track('run_start', { level: game.level.id, runs: save.runs, vip: save.vip });
 }
@@ -104,7 +119,9 @@ function settle() {      // crédite les Cendres de la partie
     const g = CL.game; let total;
     if (g.level) {
       const L = g.level;
-      if (g.won) { const old = save.mprog[L.id] || 0; total = (old ? Math.floor(L.reward * 0.3) : L.reward + 10 * g.stars) + (old ? 10 * Math.max(0, g.stars - old) : 0); save.mprog[L.id] = Math.max(old, g.stars); }
+      if (g.won) { const old = save.mprog[L.id] || 0, t = g.tier || 0, k = 'm' + L.id, dk = save.dt[k] || 0;
+        if (t === 0) { total = (old ? Math.floor(L.reward * 0.3) : L.reward + 10 * g.stars) + (old ? 10 * Math.max(0, g.stars - old) : 0); save.mprog[L.id] = Math.max(old, g.stars); save.dt[k] = Math.max(dk, 1); }
+        else { total = dk > t ? Math.floor(L.reward * DIFFS[t].rw * 0.3) : Math.round(L.reward * DIFFS[t].rw) + 10 * g.stars; save.dt[k] = Math.max(dk, t + 1); } }
       else total = Math.floor(g.wave * 1.2 + g.kills / 40);
       if (save.vip) total = Math.round(total * 1.5);
     } else { total = M.cendresFor(g, save); save.best = Math.max(save.best, g.wave); }
@@ -116,9 +133,9 @@ function settle() {      // crédite les Cendres de la partie
   const L = game.level; let total;
   if (L.infinite) { total = M.cendresFor(game, save); save.best = Math.max(save.best, game.wave); }
   else if (game.state === 'win') {
-    const old = save.prog[L.id] || 0;
-    total = (old ? Math.floor(L.reward * 0.3) : L.reward + 10 * game.stars) + (old ? 10 * Math.max(0, game.stars - old) : 0);
-    save.prog[L.id] = Math.max(old, game.stars);
+    const old = save.prog[L.id] || 0, t = game.tier || 0, k = 't' + L.id, dk = save.dt[k] || 0;
+    if (t === 0) { total = (old ? Math.floor(L.reward * 0.3) : L.reward + 10 * game.stars) + (old ? 10 * Math.max(0, game.stars - old) : 0); save.prog[L.id] = Math.max(old, game.stars); save.dt[k] = Math.max(dk, 1); }
+    else { total = dk > t ? Math.floor(L.reward * DIFFS[t].rw * 0.3) : Math.round(L.reward * DIFFS[t].rw) + 10 * game.stars; save.dt[k] = Math.max(dk, t + 1); }
     save.infOpen = true;
   } else total = Math.floor(game.wave * 1.5 + game.kills / 30);
   if (save.vip) total = Math.round(total * 1.5);
@@ -225,6 +242,38 @@ function plate(x, y, w, h, tint) {
 }
 function header(title) { plate(8, 8, 190, 40, 'rgba(20,12,28,0.55)'); text(title, 103, 28.5, 18, '#f3e6c8', 'center', '700'); }
 const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
+/* Pictos dorés (engrenage, son, musique…) dessinés au même style que l'interface */
+function glyph(kind, cx, cy, sz, on) {
+  ctx.save(); ctx.translate(cx, cy); const k = sz / 20; ctx.scale(k, k);
+  const g = ctx.createLinearGradient(0, -10, 0, 10); g.addColorStop(0, on === false ? '#8a8190' : '#fff0b8'); g.addColorStop(0.55, on === false ? '#6c6475' : '#e6c36e'); g.addColorStop(1, on === false ? '#4d4655' : '#a8742a');
+  ctx.fillStyle = g; ctx.strokeStyle = '#1a1020'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const fs = () => { ctx.fill(); ctx.stroke(); };
+  if (kind === 'gear') {
+    ctx.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, a2 = a + Math.PI / 8; const r1 = 10, r2 = 7.4;
+      ctx.lineTo(Math.cos(a - 0.2) * r2, Math.sin(a - 0.2) * r2); ctx.lineTo(Math.cos(a - 0.12) * r1, Math.sin(a - 0.12) * r1); ctx.lineTo(Math.cos(a + 0.12) * r1, Math.sin(a + 0.12) * r1); ctx.lineTo(Math.cos(a + 0.2) * r2, Math.sin(a + 0.2) * r2); }
+    ctx.closePath(); fs(); ctx.beginPath(); ctx.arc(0, 0, 3.4, 0, 6.2832); ctx.fillStyle = '#1a1020'; ctx.fill();
+  } else if (kind === 'sound') {
+    ctx.beginPath(); ctx.moveTo(-9, -3.5); ctx.lineTo(-4, -3.5); ctx.lineTo(1, -8); ctx.lineTo(1, 8); ctx.lineTo(-4, 3.5); ctx.lineTo(-9, 3.5); ctx.closePath(); fs();
+    if (on !== false) { ctx.lineWidth = 1.8; ctx.strokeStyle = '#e6c36e'; ctx.beginPath(); ctx.arc(1, 0, 5, -0.9, 0.9); ctx.stroke(); ctx.beginPath(); ctx.arc(1, 0, 9, -0.9, 0.9); ctx.stroke(); }
+    else { ctx.strokeStyle = '#d96a6a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(5, -4); ctx.lineTo(10, 4); ctx.moveTo(10, -4); ctx.lineTo(5, 4); ctx.stroke(); }
+  } else if (kind === 'note') {
+    ctx.beginPath(); ctx.ellipse(-4, 6, 4.2, 3.2, -0.4, 0, 6.2832); fs(); ctx.beginPath(); ctx.ellipse(6, 4, 4.2, 3.2, -0.4, 0, 6.2832); fs();
+    ctx.beginPath(); ctx.moveTo(-1, 5.5); ctx.lineTo(-1, -8); ctx.lineTo(9, -10); ctx.lineTo(9, 3.5); ctx.lineWidth = 2; ctx.stroke(); ctx.lineWidth = 1.6;
+    if (on === false) { ctx.strokeStyle = '#d96a6a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10, 10); ctx.lineTo(10, -10); ctx.stroke(); }
+  } else if (kind === 'vib') {
+    rrect(-4.5, -8, 9, 16, 2.5); fs(); ctx.beginPath(); ctx.arc(0, 5, 1.1, 0, 6.2832); ctx.fillStyle = '#1a1020'; ctx.fill();
+    if (on !== false) { ctx.strokeStyle = '#e6c36e'; ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(-8, -4); ctx.lineTo(-10, 0); ctx.lineTo(-8, 4); ctx.moveTo(8, -4); ctx.lineTo(10, 0); ctx.lineTo(8, 4); ctx.stroke(); }
+  } else if (kind === 'book') {
+    ctx.beginPath(); ctx.moveTo(-10, -6); ctx.quadraticCurveTo(-4, -9, 0, -5); ctx.quadraticCurveTo(4, -9, 10, -6); ctx.lineTo(10, 7); ctx.quadraticCurveTo(4, 4, 0, 8); ctx.quadraticCurveTo(-4, 4, -10, 7); ctx.closePath(); fs();
+    ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, 8); ctx.stroke();
+  } else if (kind === 'trash') {
+    ctx.fillStyle = '#d96a6a'; rrect(-6, -4, 12, 14, 2); fs(); ctx.fillStyle = '#e8a0a0'; rrect(-8, -8, 16, 3.5, 1.5); fs(); ctx.beginPath(); ctx.moveTo(-2.5, -8); ctx.lineTo(-2.5, -10); ctx.lineTo(2.5, -10); ctx.lineTo(2.5, -8); ctx.stroke();
+  } else if (kind === 'arrow') {
+    ctx.beginPath(); ctx.moveTo(-7, -8); ctx.lineTo(8, 0); ctx.lineTo(-7, 8); ctx.lineTo(-3.5, 0); ctx.closePath(); fs();
+  }
+  ctx.restore();
+}
+function rrect(x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function button(rect, label, sub, enabled, accent) {
   const bi = art['ui_btn.png'];
   if (bi) { const tint = enabled ? (accent || '#5a2b2b') + 'a0' : 'rgba(20,16,26,0.8)'; nine(bi, rect.x, rect.y, rect.w, rect.h, 70, Math.min(rect.h * 0.45, 26), tint); }
@@ -235,6 +284,8 @@ function button(rect, label, sub, enabled, accent) {
   const a = enabled ? 1 : 0.45;
   ctx.globalAlpha = a;
   if (sub) { text(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 15, '#f3e6c8'); text(sub, rect.x + rect.w / 2, rect.y + rect.h / 2 + 11, 13, '#e6c36e', 'center', '500'); }
+  else if (label === '⚙') glyph('gear', rect.x + rect.w / 2, rect.y + rect.h / 2, Math.min(26, rect.h * 0.55));
+  else if (label.endsWith(' ▶')) { const l = label.slice(0, -2), tw = l.length * 7.6; text(l, rect.x + rect.w / 2 - 9, rect.y + rect.h / 2, 15, '#f3e6c8'); glyph('arrow', rect.x + rect.w / 2 + tw / 2 + 1, rect.y + rect.h / 2, 15); }
   else text(label, rect.x + rect.w / 2, rect.y + rect.h / 2, 15, '#f3e6c8');
   ctx.globalAlpha = 1;
 }
@@ -504,7 +555,7 @@ function drawHud() {
   if (art['ui_btn.png']) plate(-6, -8, W + 12, 56, 'rgba(14,9,20,0.62)');
   else { ctx.fillStyle = '#0a0710'; ctx.fillRect(0, 0, W, 48); }
   const L = game.level;
-  text(L.infinite ? 'Vague ' + game.wave : 'Niv. ' + L.id + ' · Vague ' + game.wave + '/' + L.waves, 14, 17, 14, '#f3e6c8', 'left', '700');
+  text(L.infinite ? 'Vague ' + game.wave : 'Niv. ' + L.id + ' · Vague ' + game.wave + '/' + L.waves + (game.tier ? ' · ' + DIFFS[game.tier].n : ''), 14, 17, 14, '#f3e6c8', 'left', '700');
   text('🪙 ' + Math.floor(game.gold), W - 14, 17, 16, '#e6c36e', 'right', '700');
   const bw = 150, bx = 38;
   emoji('🏰', 24, 34, 14);
@@ -742,7 +793,15 @@ function drawStory() {
     text((L.id === 1 ? 'Ennemi : ' : 'Nouveau : ') + K.name, 84, 482, 12, '#e6c36e', 'left', '700');
     wrap(TIPS[L.boss ? 'boss' : nk] || 'Tiens bon jusqu’à l’aube.', 84, 502, 232, 11, 14, '#9a8fa8', 'left');
   }
-  text(L.waves + ' vagues · récompense : ' + L.reward + ' 🔥', W / 2, 536, 11, '#e6c36e', 'center', '500');
+  if (!tierOK(L, selTier)) selTier = 0;
+  text(L.waves + ' vagues · récompense : ' + Math.round(L.reward * DIFFS[selTier].rw) + ' 🔥' + (selTier ? ' · ' + DIFFS[selTier].n : ''), W / 2, 526, 11, '#e6c36e', 'center', '500');
+  DIFFS.forEach((d, i) => {
+    const r = tierRect(i), ok = tierOK(L, i), on = selTier === i;
+    plate(r.x, r.y, r.w, r.h, on ? 'rgba(122,47,47,0.85)' : 'rgba(18,12,26,0.6)');
+    if (on) { ctx.save(); ctx.strokeStyle = '#e6c36e'; ctx.lineWidth = 1.5; rr(r.x, r.y, r.w, r.h, 6); ctx.stroke(); ctx.restore(); }
+    if (ok) text(d.tag, r.x + r.w / 2, r.y + r.h / 2 + 0.5, 10.5, on ? '#fff' : '#d9ccb5', 'center', '700');
+    else if (art['lv_lock.png']) { ctx.save(); ctx.globalAlpha = 0.8; ctx.drawImage(art['lv_lock.png'], r.x + r.w / 2 - 9, r.y + r.h / 2 - 9, 18, 18); ctx.restore(); }
+  });
   button(R.lvBack, 'Retour', null, true, '#2f2a4a');
   button(R.lvPlay, open ? (st ? 'Rejouer' : 'JOUER') : 'Verrouillé', null, open, '#7a2f2f');
 }
@@ -750,16 +809,17 @@ function drawStory() {
 /* ---------- Réglages ---------- */
 function drawSettings() {
   bg(); header('Réglages');
-  const rows = [['Effets sonores', save.set.sfx], ['Musique', save.set.mus], ['Vibrations', save.set.vib]];
+  const rows = [['Effets sonores', save.set.sfx], ['Musique', save.set.mus], ['Vibrations', save.set.vib]], gl = ['sound', 'note', 'vib'];
   rows.forEach(([name, on], i) => {
     const r = setRow(i); plate(r.x, r.y, r.w, r.h, 'rgba(18,12,26,0.55)');
-    text(name, r.x + 20, r.y + r.h / 2, 15, '#f3e6c8', 'left', '600');
+    glyph(gl[i], r.x + 32, r.y + r.h / 2, 24, on);
+    text(name, r.x + 58, r.y + r.h / 2, 15, '#f3e6c8', 'left', '600');
     plate(r.x + r.w - 92, r.y + 9, 76, 34, on ? 'rgba(32,110,70,0.7)' : 'rgba(80,30,30,0.7)');
     text(on ? 'OUI' : 'NON', r.x + r.w - 54, r.y + 26, 14, '#fff', 'center', '800');
   });
-  const r3 = setRow(3); plate(r3.x, r3.y, r3.w, r3.h, 'rgba(18,12,26,0.55)'); text('Revoir le tutoriel', r3.x + 20, r3.y + r3.h / 2, 15, '#f3e6c8', 'left', '600');
+  const r3 = setRow(3); plate(r3.x, r3.y, r3.w, r3.h, 'rgba(18,12,26,0.55)'); glyph('book', r3.x + 32, r3.y + r3.h / 2, 24); text('Revoir le tutoriel', r3.x + 58, r3.y + r3.h / 2, 15, '#f3e6c8', 'left', '600');
   const r4 = setRow(4); plate(r4.x, r4.y, r4.w, r4.h, resetArm ? 'rgba(140,30,30,0.7)' : 'rgba(18,12,26,0.55)');
-  text(resetArm ? 'Touche encore pour tout effacer' : 'Effacer la sauvegarde', r4.x + 20, r4.y + r4.h / 2, 15, resetArm ? '#fff' : '#e0a0a0', 'left', '600');
+  glyph('trash', r4.x + 32, r4.y + r4.h / 2, 24); text(resetArm ? 'Touche encore pour tout effacer' : 'Effacer la sauvegarde', r4.x + 58, r4.y + r4.h / 2, 15, resetArm ? '#fff' : '#e0a0a0', 'left', '600');
   text('Version de test · jeu hors ligne', W / 2, 460, 11, '#5f566b', 'center', '500');
   button(R.back, 'Retour', null, true, '#2f2a4a');
 }
@@ -1035,7 +1095,7 @@ function drawHud() {
   if (art['ui_btn.png']) plate(-6, -8, W + 12, LANE_Y + 8, 'rgba(14,9,20,0.6)');
   else { ctx.fillStyle = '#0a0710'; ctx.fillRect(0, 0, W, LANE_Y); ctx.fillStyle = '#2a2236'; ctx.fillRect(0, LANE_Y - 1, W, 1); }
   const nb0 = 5 - (game.wave % 5);
-  text(game.level ? 'Niv. ' + game.level.id + ' · Vague ' + game.wave + '/' + game.level.waves : 'Vague ' + game.wave, 14, 17, 15, '#f3e6c8', 'left', '700');
+  text(game.level ? 'Niv. ' + game.level.id + ' · Vague ' + game.wave + '/' + game.level.waves + (game.tier ? ' · ' + DIFFS[game.tier].n : '') : 'Vague ' + game.wave, 14, 17, 15, '#f3e6c8', 'left', '700');
   if (!iconText('ui_coin.png', String(Math.floor(game.gold)), W - 14, 17, 16, '#e6c36e', 'right')) text('🪙 ' + Math.floor(game.gold), W - 14, 17, 16, '#e6c36e', 'right', '700');
   const bw = 150, bx = W / 2 - bw / 2 + 4;
   emoji('🏰', bx - 14, 34, 14);
@@ -1090,7 +1150,7 @@ function drawHint() {
     plate(40, 268, 280, 64, 'rgba(8,5,12,0.78)'); wrap('Appuie sur « Invoquer » pour placer tes premiers défenseurs', W / 2, 291, 240, 13, 17);
   }
 }
-function start(L) { game = new Game(); M.applyMeta(game, save); game.level = L || null; game.won = false; game.stars = 0; drag = null; speed = 1; return game; }
+function start(L) { game = new Game(); M.applyMeta(game, save); game.level = L || null; game.tier = L ? selTier : 0; game.hpMul = DIFFS[game.tier].hp; game.won = false; game.stars = 0; drag = null; speed = 1; return game; }
 function drawScene() {
   drawLanes(); drawEnemies(); drawWall(); drawFx(); drawHud(); drawBoard(); drawButtons(); drawHint();
   if (game.state === 'choose') drawChoose();
@@ -1110,7 +1170,7 @@ function down(p, e) {
   if (game.state === 'over') {
     if (!game.won && !game.revived && !game._doubled && inRect(p, R.revive)) startAd('revive');
     else if (!game._doubled && inRect(p, R.dbl)) startAd('double');
-    else if (game.won && game.level && MLEVELS.find(l => l.id === game.level.id + 1) && inRect(p, R.next)) { const nx = MLEVELS.find(l => l.id === game.level.id + 1); selLevel = nx.id - 1; startMerge(nx); }
+    else if (game.won && game.level && MLEVELS.find(l => l.id === game.level.id + 1) && inRect(p, R.next)) { const nx = MLEVELS.find(l => l.id === game.level.id + 1); selLevel = nx.id - 1; selTier = 0; startMerge(nx); }
     else if (inRect(p, R.retry)) startMerge(game.level);
     else if (inRect(p, R.home)) { if (game.level) { storyMode = 'merge'; selLevel = game.level.id - 1; scene = 'story'; } else scene = 'menu'; }
     return;
@@ -1172,13 +1232,14 @@ function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
   if (scene === 'classic') {
     if (!paused) CL.update(dt);
+    noteRare(CL.game.board.flat(), window.MT.CFG.TYPES);
     if (ad && !ad.pending) { ad.t -= dt; if (ad.t <= 0) finishAd(); }
     if (CL.game.state === 'over' && !settled) { settled = true; settle(); buzz(60); }
   }
   if (scene === 'game') {
     if (ad) { if (!ad.pending) { ad.t -= dt; if (ad.t <= 0) finishAd(); } }
     else if (!paused) for (let i = 0; i < speed; i++) game.update(dt);
-    handleEvents();
+    handleEvents(); noteRare(game.units, TCFG.TYPES);
     if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
     if (sel) { sel.t -= dt; if (sel.t <= 0) sel = null; }
     if ((game.state === 'over' || game.state === 'win') && !settled) { settled = true; settle(); if (save.set.vib) buzz(60); }
@@ -1206,8 +1267,9 @@ function tapStory(p) {
   if (inRect(p, R.lvBack)) { scene = 'menu'; return; }
   const go = L => storyMode === 'merge' ? startMerge(L) : newGame(L);
   const L = SL()[selLevel];
+  for (let i = 0; i < DIFFS.length; i++) if (inRect(p, tierRect(i))) { if (tierOK(L, i)) selTier = i; else toast(i && (SP()[L.id] || 0) > 0 ? 'Termine ce niveau en ' + DIFFS[i - 1].n : 'Termine d’abord ce niveau en Normal'); return; }
   if (inRect(p, R.lvPlay)) { if (unlocked(L.id)) go(L); else toast('Termine le niveau précédent'); return; }
-  SL().forEach((l, i) => { const n = nodePos(i); if (Math.hypot(p.x - n.x, p.y - n.y) < 32) { if (selLevel === i && unlocked(l.id)) go(l); else selLevel = i; } });
+  SL().forEach((l, i) => { const n = nodePos(i); if (Math.hypot(p.x - n.x, p.y - n.y) < 32) { if (selLevel === i && unlocked(l.id)) go(l); else { selLevel = i; selTier = 0; } } });
 }
 function tapSettings(p) {
   if (inRect(p, R.back)) { scene = 'menu'; resetArm = false; return; }
@@ -1272,7 +1334,7 @@ cv.addEventListener('pointerdown', e => {
   if (scene === 'classic') { CL.down(p, e); return; }
   if (game.state === 'over' || game.state === 'win') {
     const L = game.level, nx = game.state === 'win' && !L.infinite && LEVELS.find(l => l.id === L.id + 1);
-    if (nx && inRect(p, R.next)) { selLevel = nx.id - 1; newGame(nx); }
+    if (nx && inRect(p, R.next)) { selLevel = nx.id - 1; selTier = 0; newGame(nx); }
     else if (game.state === 'over' && !game.revived && !game._doubled && inRect(p, R.revive)) startAd('revive');
     else if (!game._doubled && inRect(p, R.dbl)) startAd('double');
     else if (inRect(p, R.retry)) newGame(L);
