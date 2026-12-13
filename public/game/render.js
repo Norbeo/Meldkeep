@@ -1176,7 +1176,7 @@ function update(dt) {
   for (let i = 0; i < speed; i++) {
     game.update(dt);
     const L = game.level;
-    if (L && !game.won && game.state !== 'over' && game.wave > L.waves) {
+    if (L && !game.won && game.state !== 'over' && (game.wave > L.waves || (game.state === 'choose' && game.wave >= L.waves))) {
       const r = game.wall / game.wallMax; game.won = true; game.stars = r >= 0.8 ? 3 : r >= 0.4 ? 2 : 1; game.state = 'over'; break;
     }
   }
