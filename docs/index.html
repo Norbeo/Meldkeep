@@ -1377,7 +1377,7 @@ function drawFx() {
       const fly = Math.min(1, k / 0.55), ang = Math.atan2(ty - sy0, tx - sx0) + Math.PI / 2;
       ctx.save();
       if (kind !== 'slash' && k < 0.55) {
-        const px = sx0 + (tx - sx0) * fly, py = sy0 + (ty - sy0) * fly, h = kind === 'arrow' ? (hi ? 42 : 36) : (hi ? 38 : 48);
+        const px = sx0 + (tx - sx0) * fly, py = sy0 + (ty - sy0) * fly, h = kind === 'arrow' ? (hi ? 42 : 36) : (kind === 'fire' || kind === 'ice') ? (hi ? 58 : 46) : (hi ? 38 : 48);
         ctx.translate(px, py); if (kind === 'arrow' || kind === 'fire' || kind === 'ice' || !hi) ctx.rotate(ang);
         if (kind === 'orb' || kind === 'fire' || kind === 'ice') ctx.globalCompositeOperation = 'lighter';
         const w = imgM.width * h / imgM.height; ctx.drawImage(imgM, -w / 2, -h / 2, w, h);
@@ -1951,7 +1951,7 @@ function drawFx() {
       ctx.save();
       if (kind !== 'slash' && k < 0.55) {                     // projectile en vol
         const px = sx0 + (tx - sx0) * fly, py = sy0 + (ty - sy0) * fly;
-        const h = kind === 'arrow' ? (hi ? 42 : 36) : (hi ? 38 : 48);
+        const h = kind === 'arrow' ? (hi ? 42 : 36) : (kind === 'fire' || kind === 'ice') ? (hi ? 58 : 46) : (hi ? 38 : 48);
         ctx.translate(px, py); if (kind === 'arrow' || kind === 'fire' || kind === 'ice' || !hi) ctx.rotate(ang);
         if (kind === 'orb' || kind === 'fire' || kind === 'ice') ctx.globalCompositeOperation = 'lighter';
         const w = imgM.width * h / imgM.height; ctx.drawImage(imgM, -w / 2, -h / 2, w, h);
