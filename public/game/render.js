@@ -119,10 +119,13 @@ function settle() {      // crédite les Cendres de la partie
     const g = CL.game; let total;
     if (g.level) {
       const L = g.level;
-      if (g.won) { const old = save.mprog[L.id] || 0, t = g.tier || 0, k = 'm' + L.id, dk = save.dt[k] || 0;
-        if (t === 0) { total = (old ? Math.floor(L.reward * 0.3) : L.reward + 10 * g.stars) + (old ? 10 * Math.max(0, g.stars - old) : 0); save.mprog[L.id] = Math.max(old, g.stars); save.dt[k] = Math.max(dk, 1); }
-        else { total = dk > t ? Math.floor(L.reward * DIFFS[t].rw * 0.3) : Math.round(L.reward * DIFFS[t].rw) + 10 * g.stars; save.dt[k] = Math.max(dk, t + 1); } }
-      else total = Math.floor(g.wave * 1.2 + g.kills / 40);
+      const old = save.mprog[L.id] || 0, t = g.tier || 0, k = 'm' + L.id, dk = save.dt[k] || 0;
+      const cleared = t === 0 ? old > 0 : dk > t;      // déjà terminé à ce palier : plus de récompense
+      if (g._cleared === undefined) g._cleared = cleared;
+      if (g.won) {
+        if (t === 0) { total = g._cleared ? 10 * Math.max(0, g.stars - old) : L.reward + 10 * g.stars; save.mprog[L.id] = Math.max(old, g.stars); save.dt[k] = Math.max(dk, 1); }
+        else { total = g._cleared ? 0 : Math.round(L.reward * DIFFS[t].rw) + 10 * g.stars; save.dt[k] = Math.max(dk, t + 1); }
+      } else total = g._cleared ? 0 : Math.floor(g.wave * 1.2 + g.kills / 40);
       if (save.vip) total = Math.round(total * 1.5);
     } else { total = M.cendresFor(g, save); save.best = Math.max(save.best, g.wave); }
     const add = total - (g._paid || 0);
@@ -132,12 +135,16 @@ function settle() {      // crédite les Cendres de la partie
   }
   const L = game.level; let total;
   if (L.infinite) { total = M.cendresFor(game, save); save.best = Math.max(save.best, game.wave); }
-  else if (game.state === 'win') {
+  else {
     const old = save.prog[L.id] || 0, t = game.tier || 0, k = 't' + L.id, dk = save.dt[k] || 0;
-    if (t === 0) { total = (old ? Math.floor(L.reward * 0.3) : L.reward + 10 * game.stars) + (old ? 10 * Math.max(0, game.stars - old) : 0); save.prog[L.id] = Math.max(old, game.stars); save.dt[k] = Math.max(dk, 1); }
-    else { total = dk > t ? Math.floor(L.reward * DIFFS[t].rw * 0.3) : Math.round(L.reward * DIFFS[t].rw) + 10 * game.stars; save.dt[k] = Math.max(dk, t + 1); }
-    save.infOpen = true;
-  } else total = Math.floor(game.wave * 1.5 + game.kills / 30);
+    const cleared = t === 0 ? old > 0 : dk > t;      // déjà terminé à ce palier : plus de récompense
+    if (game._cleared === undefined) game._cleared = cleared;
+    if (game.state === 'win') {
+      if (t === 0) { total = game._cleared ? 10 * Math.max(0, game.stars - old) : L.reward + 10 * game.stars; save.prog[L.id] = Math.max(old, game.stars); save.dt[k] = Math.max(dk, 1); }
+      else { total = game._cleared ? 0 : Math.round(L.reward * DIFFS[t].rw) + 10 * game.stars; save.dt[k] = Math.max(dk, t + 1); }
+      save.infOpen = true;
+    } else total = game._cleared ? 0 : Math.floor(game.wave * 1.5 + game.kills / 30);
+  }
   if (save.vip) total = Math.round(total * 1.5);
   const add = total - (game._paid || 0);
   if (add > 0) { save.cendres += add; game._paid = total; }
@@ -802,7 +809,7 @@ function drawStory() {
     wrap(TIPS[L.boss ? 'boss' : nk] || 'Tiens bon jusqu’à l’aube.', 84, 502, 232, 11, 14, '#9a8fa8', 'left');
   }
   if (!tierOK(L, selTier)) selTier = 0;
-  text(L.waves + ' vagues · récompense : ' + Math.round(L.reward * DIFFS[selTier].rw) + ' 🔥' + (selTier ? ' · ' + DIFFS[selTier].n : ''), W / 2, 526, 11, '#e6c36e', 'center', '500');
+  text(L.waves + ' vagues · ' + ((selTier === 0 ? (SP()[L.id] || 0) > 0 : dtOf(L) > selTier) ? 'récompense déjà obtenue' : 'récompense : ' + Math.round(L.reward * DIFFS[selTier].rw) + ' 🔥') + (selTier ? ' · ' + DIFFS[selTier].n : ''), W / 2, 526, 11, '#e6c36e', 'center', '500');
   DIFFS.forEach((d, i) => {
     const r = tierRect(i), ok = tierOK(L, i), on = selTier === i;
     plate(r.x, r.y, r.w, r.h, on ? 'rgba(122,47,47,0.85)' : 'rgba(18,12,26,0.6)');
@@ -849,12 +856,12 @@ function drawOver() {
   text(game.kills + ' ennemis vaincus · ' + game.merges + ' fusions', W / 2, 232, 12, '#9a8fa8', 'center', '500');
   const gain = game._paid || 0;
   plate(60, 256, 240, 76, 'rgba(120,50,20,0.55)');
-  text('+' + gain + ' 🔥 Cendres', W / 2, 284, 22, '#ff9a4a', 'center', '800');
-  text(game._doubled ? 'Doublé grâce à la pub !' : (save.vip ? 'Bonus Pass Seigneur +50 % inclus' : 'Total : ' + Math.floor(save.cendres) + ' 🔥'), W / 2, 312, 12, '#d9ccb5', 'center', '500');
+  if (gain > 0 || !game._cleared) text('+' + gain + ' 🔥 Cendres', W / 2, 284, 22, '#ff9a4a', 'center', '800'); else text('Niveau déjà terminé', W / 2, 284, 18, '#d9ccb5', 'center', '700');
+  text(game._doubled ? 'Doublé grâce à la pub !' : (gain === 0 && game._cleared ? 'Aucune récompense · essaie un palier plus dur' : (save.vip ? 'Bonus Pass Seigneur +50 % inclus' : 'Total : ' + Math.floor(save.cendres) + ' 🔥')), W / 2, 312, 12, '#d9ccb5', 'center', '500');
   const hasNext = win && !L.infinite && LEVELS.find(l => l.id === L.id + 1);
   if (hasNext) button(R.next, 'Niveau suivant ▶', null, true, '#2b4a3a');
   else if (!win && !game.revived && !game._doubled) button(R.revive, '📺 Continuer', 'Porte réparée · ennemis balayés', true, '#2b4a3a');
-  if (!game._doubled) button(R.dbl, '📺 Doubler les Cendres', '+' + gain + ' 🔥', true, '#3a3a2b');
+  if (!game._doubled && gain > 0) button(R.dbl, '📺 Doubler les Cendres', '+' + gain + ' 🔥', true, '#3a3a2b');
   button(R.retry, 'Rejouer', null, true, '#7a2f2f'); button(R.home, L.infinite ? 'Menu' : 'Carte', null, true, '#2f2a4a');
 }
 
@@ -1144,11 +1151,11 @@ function drawOver() {
   text(game.kills + ' ennemis vaincus · ' + game.merges + ' fusions', W / 2, 252, 12, '#9a8fa8', 'center', '500');
   const gain = game._paid || 0;
   plate(60, 282, 240, 76, 'rgba(120,50,20,0.55)');
-  text('+' + gain + ' 🔥 Cendres', W / 2, 310, 22, '#ff9a4a', 'center', '800');
-  text(game._doubled ? 'Doublé grâce à la pub !' : (save.vip ? 'Bonus Pass Seigneur +50 % inclus' : 'Total : ' + Math.floor(save.cendres) + ' 🔥'), W / 2, 338, 12, '#d9ccb5', 'center', '500');
+  if (gain > 0 || !game._cleared) text('+' + gain + ' 🔥 Cendres', W / 2, 310, 22, '#ff9a4a', 'center', '800'); else text('Niveau déjà terminé', W / 2, 310, 18, '#d9ccb5', 'center', '700');
+  text(game._doubled ? 'Doublé grâce à la pub !' : (gain === 0 && game._cleared ? 'Aucune récompense · essaie un palier plus dur' : (save.vip ? 'Bonus Pass Seigneur +50 % inclus' : 'Total : ' + Math.floor(save.cendres) + ' 🔥')), W / 2, 338, 12, '#d9ccb5', 'center', '500');
   if (game.won && game.level && MLEVELS.find(l => l.id === game.level.id + 1)) button(R.next, 'Niveau suivant ▶', null, true, '#2b4a3a');
   else if (!game.won && !game.revived && !game._doubled) button(R.revive, '📺 Continuer', 'Mur réparé · ennemis balayés', true, '#2b4a3a');
-  if (!game._doubled) button(R.dbl, '📺 Doubler les Cendres', '+' + gain + ' 🔥', true, '#3a3a2b');
+  if (!game._doubled && gain > 0) button(R.dbl, '📺 Doubler les Cendres', '+' + gain + ' 🔥', true, '#3a3a2b');
   button(R.retry, 'Rejouer', null, true, '#7a2f2f'); button(R.home, game.level ? 'Carte' : 'Menu', null, true, '#2f2a4a');
 }
 function drawHint() {
@@ -1177,7 +1184,7 @@ function update(dt) {
 function down(p, e) {
   if (game.state === 'over') {
     if (!game.won && !game.revived && !game._doubled && inRect(p, R.revive)) startAd('revive');
-    else if (!game._doubled && inRect(p, R.dbl)) startAd('double');
+    else if (!game._doubled && (game._paid || 0) > 0 && inRect(p, R.dbl)) startAd('double');
     else if (game.won && game.level && MLEVELS.find(l => l.id === game.level.id + 1) && inRect(p, R.next)) { const nx = MLEVELS.find(l => l.id === game.level.id + 1); selLevel = nx.id - 1; selTier = 0; startMerge(nx); }
     else if (inRect(p, R.retry)) startMerge(game.level);
     else if (inRect(p, R.home)) { if (game.level) { storyMode = 'merge'; selLevel = game.level.id - 1; scene = 'story'; } else scene = 'menu'; }
@@ -1344,7 +1351,7 @@ cv.addEventListener('pointerdown', e => {
     const L = game.level, nx = game.state === 'win' && !L.infinite && LEVELS.find(l => l.id === L.id + 1);
     if (nx && inRect(p, R.next)) { selLevel = nx.id - 1; selTier = 0; newGame(nx); }
     else if (game.state === 'over' && !game.revived && !game._doubled && inRect(p, R.revive)) startAd('revive');
-    else if (!game._doubled && inRect(p, R.dbl)) startAd('double');
+    else if (!game._doubled && (game._paid || 0) > 0 && inRect(p, R.dbl)) startAd('double');
     else if (inRect(p, R.retry)) newGame(L);
     else if (inRect(p, R.home)) scene = L.infinite ? 'menu' : 'story';
     return;
