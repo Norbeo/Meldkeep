@@ -40,8 +40,8 @@ const CFG = {
     archer: { name: 'Archer',  glyph: '🏹', color: '#6fbf73', dmg: 6,  cd: 0.55, weight: 4 },
     mage:   { name: 'Mage',    glyph: '🔮', color: '#a874e0', dmg: 5,  cd: 1.0,  weight: 3, splash: 85 },
     lance:  { name: 'Lancier', glyph: '🗡️', color: '#e0a94f', dmg: 13, cd: 1.3,  weight: 3, pierce: 2 },
-    pyro:   { name: 'Pyromancienne', glyph: '🔥', color: '#ef5a2a', dmg: 8, cd: 1.0, weight: 0.5, splash: 60, burn: 3, rare: true },
-    cryo:   { name: 'Cryomancien',   glyph: '❄️', color: '#5bbcf0', dmg: 6, cd: 0.95, weight: 0.5, chill: 2.2, rare: true },
+    pyro:   { name: 'Pyromancienne', glyph: '🔥', color: '#ef5a2a', dmg: 10, cd: 0.95, weight: 0.5, splash: 60, burn: 3, rare: true },
+    cryo:   { name: 'Cryomancien',   glyph: '❄️', color: '#5bbcf0', dmg: 8, cd: 0.9, weight: 0.5, chill: 2.2, rare: true },
   },
   KINDS: {
     skeleton: { glyph: '💀', hp: 1,   spd: 1,   gold: 1 },
@@ -458,8 +458,8 @@ const TCFG = {
     archer: { name: 'Archer',  color: '#6fbf73', dmg: 7,  cd: 0.6,  range: 118, weight: 4 },
     mage:   { name: 'Mage',    color: '#a874e0', dmg: 6,  cd: 1.1,  range: 98,  weight: 3, splash: 40 },
     lance:  { name: 'Lancier', color: '#e0a94f', dmg: 15, cd: 1.25, range: 78,  weight: 3, pierce: 2 },
-    pyro:   { name: 'Pyromancienne', color: '#ef5a2a', dmg: 9, cd: 0.95, range: 104, weight: 0.5, splash: 30, burn: 3, rare: true },
-    cryo:   { name: 'Cryomancien',   color: '#5bbcf0', dmg: 7, cd: 0.9,  range: 106, weight: 0.5, chill: 2.2, rare: true },
+    pyro:   { name: 'Pyromancienne', color: '#ef5a2a', dmg: 11, cd: 0.9, range: 104, weight: 0.5, splash: 30, burn: 3, rare: true },
+    cryo:   { name: 'Cryomancien',   color: '#5bbcf0', dmg: 10, cd: 0.85,  range: 106, weight: 0.5, chill: 2.2, rare: true },
   },
   /* hp = multiplicateur de PV · spd = multiplicateur de vitesse · armor : plate | ghost · fly : vole en ligne droite */
   KINDS: {
@@ -1807,7 +1807,7 @@ function drawOver() {
   if (win) {
     text('Victoire !', W / 2, 104, 28, '#ffe27a', 'center', '800');
     starsRow(W / 2, 156, game.stars, 18, 46, true);
-    text(L.name, W / 2, 200, 13, '#d9ccb5', 'center', '500');
+    text(L.name + (game.tier ? ' · ' + DIFFS[game.tier].n : ''), W / 2, 200, 13, '#d9ccb5', 'center', '500');
   } else {
     emoji('💀', W / 2, 108, 54);
     text('La porte est tombée', W / 2, 168, 22, '#f3e6c8', 'center', '700');
@@ -2106,7 +2106,7 @@ function drawChoose() {
 function drawOver() {
   dim(0.84);
   panel(22, 70, 316, 506);
-  if (game.won) { text('Victoire !', W / 2, 110, 28, '#ffe27a', 'center', '800'); starsRow(W / 2, 168, game.stars, 18, 46, true); text(game.level.name, W / 2, 214, 14, '#d9ccb5', 'center', '500'); }
+  if (game.won) { text('Victoire !', W / 2, 110, 28, '#ffe27a', 'center', '800'); starsRow(W / 2, 168, game.stars, 18, 46, true); text(game.level.name + (game.tier ? ' · ' + DIFFS[game.tier].n : ''), W / 2, 214, 14, '#d9ccb5', 'center', '500'); }
   else { emoji('💀', W / 2, 120, 56); text('Le mur est tombé', W / 2, 180, 24, '#f3e6c8', 'center', '700'); text(game.level ? 'Vague ' + game.wave + ' sur ' + game.level.waves : 'Vague atteinte : ' + game.wave, W / 2, 222, 18, '#e6c36e', 'center', '700'); }
   text(game.kills + ' ennemis vaincus · ' + game.merges + ' fusions', W / 2, 252, 12, '#9a8fa8', 'center', '500');
   const gain = game._paid || 0;

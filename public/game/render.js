@@ -840,7 +840,7 @@ function drawOver() {
   if (win) {
     text('Victoire !', W / 2, 104, 28, '#ffe27a', 'center', '800');
     starsRow(W / 2, 156, game.stars, 18, 46, true);
-    text(L.name, W / 2, 200, 13, '#d9ccb5', 'center', '500');
+    text(L.name + (game.tier ? ' · ' + DIFFS[game.tier].n : ''), W / 2, 200, 13, '#d9ccb5', 'center', '500');
   } else {
     emoji('💀', W / 2, 108, 54);
     text('La porte est tombée', W / 2, 168, 22, '#f3e6c8', 'center', '700');
@@ -1139,7 +1139,7 @@ function drawChoose() {
 function drawOver() {
   dim(0.84);
   panel(22, 70, 316, 506);
-  if (game.won) { text('Victoire !', W / 2, 110, 28, '#ffe27a', 'center', '800'); starsRow(W / 2, 168, game.stars, 18, 46, true); text(game.level.name, W / 2, 214, 14, '#d9ccb5', 'center', '500'); }
+  if (game.won) { text('Victoire !', W / 2, 110, 28, '#ffe27a', 'center', '800'); starsRow(W / 2, 168, game.stars, 18, 46, true); text(game.level.name + (game.tier ? ' · ' + DIFFS[game.tier].n : ''), W / 2, 214, 14, '#d9ccb5', 'center', '500'); }
   else { emoji('💀', W / 2, 120, 56); text('Le mur est tombé', W / 2, 180, 24, '#f3e6c8', 'center', '700'); text(game.level ? 'Vague ' + game.wave + ' sur ' + game.level.waves : 'Vague atteinte : ' + game.wave, W / 2, 222, 18, '#e6c36e', 'center', '700'); }
   text(game.kills + ' ennemis vaincus · ' + game.merges + ' fusions', W / 2, 252, 12, '#9a8fa8', 'center', '500');
   const gain = game._paid || 0;
