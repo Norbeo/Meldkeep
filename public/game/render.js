@@ -154,7 +154,7 @@ function finishAd() { const k = ad.kind; ad = null; grantAd(k); }
 /* ---------- Illustrations peintes (facultatives : le jeu garde un décor de secours) ---------- */
 const art = {};
 function loadArt(name) { const im = new Image(); im.onload = () => { art[name] = im; }; im.onerror = () => {}; im.src = 'assets/' + name; }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(loadArt);
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(loadArt);
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -393,21 +393,27 @@ function drawEnemies() {
 }
 
 /* ---------- Effets ---------- */
+function fxKind(type) {
+  if (type === 'archer') return 'arrow';
+  if (type === 'pyro') return art['fx_fire1.png'] ? 'fire' : 'orb';
+  if (type === 'cryo') return art['fx_ice1.png'] ? 'ice' : 'orb';
+  return type === 'mage' ? 'orb' : 'slash';
+}
 function drawFx() {
   for (const f of game.fx) {
     if (f.t < 0) continue;
     const k = f.t / f.life;
     if (f.k === 'shot') {
       const a = slotPos(f.slot), sx0 = a.x, sy0 = a.y - 22, tx = f.tx, ty = f.ty - 10;
-      const hi = f.lvl >= 5, kind = f.type === 'archer' ? 'arrow' : f.type === 'mage' ? 'orb' : 'slash';
+      const hi = f.lvl >= 5, kind = fxKind(f.type);
       const imgM = art['fx_' + kind + (hi ? 2 : 1) + '.png'], imgH = art['fx_' + kind + 'hit.png'];
       if (!imgM || !imgH) { ctx.globalAlpha = 1 - k; ctx.strokeStyle = TCFG.TYPES[f.type].color; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(sx0, sy0); ctx.lineTo(sx0 + (tx - sx0) * Math.min(1, k * 2.2), sy0 + (ty - sy0) * Math.min(1, k * 2.2)); ctx.stroke(); ctx.globalAlpha = 1; continue; }
       const fly = Math.min(1, k / 0.55), ang = Math.atan2(ty - sy0, tx - sx0) + Math.PI / 2;
       ctx.save();
       if (kind !== 'slash' && k < 0.55) {
         const px = sx0 + (tx - sx0) * fly, py = sy0 + (ty - sy0) * fly, h = kind === 'arrow' ? (hi ? 42 : 36) : (hi ? 38 : 48);
-        ctx.translate(px, py); if (kind === 'arrow' || !hi) ctx.rotate(ang);
-        if (kind === 'orb') ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(px, py); if (kind === 'arrow' || kind === 'fire' || kind === 'ice' || !hi) ctx.rotate(ang);
+        if (kind === 'orb' || kind === 'fire' || kind === 'ice') ctx.globalCompositeOperation = 'lighter';
         const w = imgM.width * h / imgM.height; ctx.drawImage(imgM, -w / 2, -h / 2, w, h);
       } else if (kind === 'slash' && k < 0.7) {
         const q = k / 0.7, h = (hi ? 52 : 44) * (0.75 + 0.35 * Math.min(1, q * 2));
@@ -969,7 +975,7 @@ function drawFx() {
     const k = f.t / f.life;
     if (f.k === 'shot') {
       const a = cellCenter(f.r, f.c), sx0 = a.x, sy0 = a.y - 14, tx = f.tc * CW + CW / 2, ty = LANE_Y + f.y * K;
-      const hi = f.lvl >= 5, kind = f.type === 'archer' ? 'arrow' : f.type === 'mage' ? 'orb' : 'slash';
+      const hi = f.lvl >= 5, kind = fxKind(f.type);
       const imgM = art['fx_' + kind + (hi ? 2 : 1) + '.png'], imgH = art['fx_' + kind + 'hit.png'];
       if (!imgM || !imgH) {                                   // repli : trait simple
         ctx.globalAlpha = 1 - k; ctx.strokeStyle = CFG.TYPES[f.type].color; ctx.lineWidth = 3;
@@ -980,8 +986,8 @@ function drawFx() {
       if (kind !== 'slash' && k < 0.55) {                     // projectile en vol
         const px = sx0 + (tx - sx0) * fly, py = sy0 + (ty - sy0) * fly;
         const h = kind === 'arrow' ? (hi ? 42 : 36) : (hi ? 38 : 48);
-        ctx.translate(px, py); if (kind === 'arrow' || !hi) ctx.rotate(ang);
-        if (kind === 'orb') ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(px, py); if (kind === 'arrow' || kind === 'fire' || kind === 'ice' || !hi) ctx.rotate(ang);
+        if (kind === 'orb' || kind === 'fire' || kind === 'ice') ctx.globalCompositeOperation = 'lighter';
         const w = imgM.width * h / imgM.height; ctx.drawImage(imgM, -w / 2, -h / 2, w, h);
       } else if (kind === 'slash' && k < 0.7) {               // entaille sur l'ennemi
         const q = k / 0.7, h = (hi ? 52 : 44) * (0.75 + 0.35 * Math.min(1, q * 2));

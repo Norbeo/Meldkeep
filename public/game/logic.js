@@ -14,6 +14,8 @@ const CFG = {
     archer: { name: 'Archer',  glyph: '🏹', color: '#6fbf73', dmg: 6,  cd: 0.55, weight: 4 },
     mage:   { name: 'Mage',    glyph: '🔮', color: '#a874e0', dmg: 5,  cd: 1.0,  weight: 3, splash: 85 },
     lance:  { name: 'Lancier', glyph: '🗡️', color: '#e0a94f', dmg: 13, cd: 1.3,  weight: 3, pierce: 2 },
+    pyro:   { name: 'Pyromancienne', glyph: '🔥', color: '#ef5a2a', dmg: 8, cd: 1.0, weight: 0.5, splash: 60, burn: 3, rare: true },
+    cryo:   { name: 'Cryomancien',   glyph: '❄️', color: '#5bbcf0', dmg: 6, cd: 0.95, weight: 0.5, chill: 2.2, rare: true },
   },
   KINDS: {
     skeleton: { glyph: '💀', hp: 1,   spd: 1,   gold: 1 },
@@ -225,7 +227,11 @@ class Game {
         if (dist <= rad) hits.push([e, e === first ? d : d * 0.6]);
       }
     } else hits.push([first, d]);
-    for (const [e, dm] of hits) { e.hp -= dm; e.flash = 0.08; }
+    for (const [e, dm] of hits) {
+      e.hp -= dm; e.flash = 0.08;
+      if (T.burn) { e.burn = T.burn; e.burnD = d * 0.32 * (1 + 0.1 * u.lvl); }
+      if (T.chill) { e.chill = T.chill + 0.12 * u.lvl; if (!e.boss && this.rng() < 0.08 + 0.025 * u.lvl) e.freeze = 0.7; }
+    }
     u.kick = 0.12;
     this.fx.push({ k: 'shot', c, r, tc: first.col, y: first.y, t: 0, life: 0.3, type: u.type, lvl: u.lvl });
     return true;
@@ -256,7 +262,13 @@ class Game {
     }
 
     const k = 1 - this.mods.slow;
-    for (const e of this.enemies) { e.flash = Math.max(0, e.flash - dt); e.y += e.spd * k * dt; }
+    for (const e of this.enemies) {
+      e.flash = Math.max(0, e.flash - dt);
+      let sm = 1;
+      if (e.burn > 0) { e.burn -= dt; e.hp -= (e.burnD || 0) * dt; }
+      if (e.freeze > 0) { e.freeze -= dt; sm = 0; } else if (e.chill > 0) { e.chill -= dt; sm = 0.55; }
+      e.y += e.spd * k * sm * dt;
+    }
 
     const alive = [];
     for (const e of this.enemies) {

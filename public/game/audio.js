@@ -36,6 +36,8 @@ function noise(dur, vol, fType, fFreq, when) {
 const SFX = {
   shot_archer() { noise(0.07, 0.25, 'highpass', 3000); osc('triangle', 520, 220, 0.09, 0.12); },
   shot_mage() { osc('sine', 900, 320, 0.16, 0.16); osc('sine', 1350, 480, 0.12, 0.06); },
+  shot_pyro() { noise(0.14, 0.3, 'lowpass', 1400); osc('sawtooth', 300, 90, 0.16, 0.1); },
+  shot_cryo() { osc('sine', 1500, 900, 0.14, 0.12); noise(0.08, 0.2, 'highpass', 5000); },
   shot_lance() { noise(0.1, 0.3, 'bandpass', 900); osc('triangle', 180, 60, 0.14, 0.2); },
   kill() { osc('sine', 260, 620, 0.12, 0.16); },
   killboss() { osc('sawtooth', 120, 30, 0.7, 0.3); noise(0.6, 0.35, 'lowpass', 600); },

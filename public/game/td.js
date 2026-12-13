@@ -17,6 +17,8 @@ const TCFG = {
     archer: { name: 'Archer',  color: '#6fbf73', dmg: 7,  cd: 0.6,  range: 118, weight: 4 },
     mage:   { name: 'Mage',    color: '#a874e0', dmg: 6,  cd: 1.1,  range: 98,  weight: 3, splash: 40 },
     lance:  { name: 'Lancier', color: '#e0a94f', dmg: 15, cd: 1.25, range: 78,  weight: 3, pierce: 2 },
+    pyro:   { name: 'Pyromancienne', color: '#ef5a2a', dmg: 9, cd: 0.95, range: 104, weight: 0.5, splash: 30, burn: 3, rare: true },
+    cryo:   { name: 'Cryomancien',   color: '#5bbcf0', dmg: 7, cd: 0.9,  range: 106, weight: 0.5, chill: 2.2, rare: true },
   },
   /* hp = multiplicateur de PV · spd = multiplicateur de vitesse · armor : plate | ghost · fly : vole en ligne droite */
   KINDS: {
@@ -32,7 +34,7 @@ const TCFG = {
   },
 };
 /* Efficacité par type de dégâts : [archer, mage, lance] */
-const VS = { plate: { archer: 0.5, mage: 1.4, lance: 0.6 }, ghost: { archer: 0.6, mage: 1.4, lance: 0.6 }, fly: { archer: 1.4, mage: 1, lance: 0 } };
+const VS = { plate: { archer: 0.5, mage: 1.4, lance: 0.6, pyro: 1.1, cryo: 1 }, ghost: { archer: 0.6, mage: 1.4, lance: 0.6, pyro: 1.2, cryo: 1.2 }, fly: { archer: 1.4, mage: 1, lance: 0, pyro: 1, cryo: 1 } };
 
 function mulberry32(a) {
   return function () {
@@ -320,7 +322,11 @@ class TDGame {
       for (const [e, p] of inR) { const dist = Math.hypot(p.x - fp.x, p.y - fp.y); if (dist <= rad) hits.push([e, e === first ? d : d * 0.6]); }
       for (const e of this.enemies) if (!inR.find(x => x[0] === e) && e.hp > 0 && e.d >= 6) { const p = this.pos(e); if (Math.hypot(p.x - fp.x, p.y - fp.y) <= rad && Math.hypot(p.x - s.x, p.y - s.y) <= R + rad) hits.push([e, d * 0.6]); }
     } else hits.push([first, d]);
-    for (const [e, dm] of hits) { e.hp -= dm * this.mult(u.type, e); e.flash = 0.08; }
+    for (const [e, dm] of hits) {
+      e.hp -= dm * this.mult(u.type, e); e.flash = 0.08;
+      if (T.burn) { e.burn = T.burn; e.burnD = d * 0.32 * (1 + 0.1 * u.lvl); }
+      if (T.chill) { e.chill = T.chill + 0.12 * u.lvl; if (!e.boss && this.rng() < 0.08 + 0.025 * u.lvl) e.freeze = 0.7; }
+    }
     u.kick = 0.12; u.ang = Math.atan2(fp.y - s.y, fp.x - s.x);
     this.fx.push({ k: 'shot', slot: si, tx: fp.x, ty: fp.y, t: 0, life: 0.3, type: u.type, lvl: u.lvl });
     this.events.push({ t: 'shot', type: u.type });
@@ -361,7 +367,11 @@ class TDGame {
 
     const k = 1 - this.mods.slow, born = [];
     for (const e of this.enemies) {
-      e.flash = Math.max(0, e.flash - dt); e.t += dt; e.d += e.spd * k * dt;
+      e.flash = Math.max(0, e.flash - dt); e.t += dt;
+      let sm = 1;
+      if (e.burn > 0) { e.burn -= dt; e.hp -= (e.burnD || 0) * dt; }
+      if (e.freeze > 0) { e.freeze -= dt; sm = 0; } else if (e.chill > 0) { e.chill -= dt; sm = 0.55; }
+      e.d += e.spd * k * sm * dt;
       const K = TCFG.KINDS[e.kind];
       if (K.heals) {
         e.hT = (e.hT || 0) + dt;
