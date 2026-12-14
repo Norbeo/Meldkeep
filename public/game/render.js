@@ -86,12 +86,20 @@ const tierRect = i => ({ x: 32 + i * 59, y: 540, w: 54, h: 22 });
 
 const SL = () => storyMode === 'merge' ? MLEVELS : LEVELS;
 const SP = () => storyMode === 'merge' ? save.mprog : save.prog;
-let MAPDATA = { map: buildMap(SPIRAL_PATH), painted: false };
+let MAPDATA = { map: buildMap(SPIRAL_PATH), painted: false }, flipCache = {};
+/* Entrée des monstres : la carte est miroir (1 = gauche/droite) selon le niveau */
+const LFLIP = { 1: 0, 2: 1, 3: 1, 4: 0, 5: 1, 6: 0, 7: 0, 8: 1 };
+function mapFor(fl) {
+  if (!fl || !MAPDATA.raw) return MAPDATA.map;
+  if (flipCache[fl]) return flipCache[fl];
+  const j = MAPDATA.raw, tx = q => [fl & 1 ? 360 - q[0] : q[0], fl & 2 ? 640 - q[1] : q[1]];
+  return flipCache[fl] = buildMap(j.path.map(tx), { roadHalf: j.roadHalf, slotPos: j.slots.map(tx) });
+}
 function loadMapFile() {
   try {
     fetch('assets/map1.json').then(r => r.ok ? r.json() : null).then(j => {
       if (!j || !j.path) return;
-      MAPDATA = { map: buildMap(j.path, { roadHalf: j.roadHalf, slotPos: j.slots }), painted: true };
+      MAPDATA = { map: buildMap(j.path, { roadHalf: j.roadHalf, slotPos: j.slots }), painted: true, raw: j }; flipCache = {};
     }).catch(() => {});
   } catch (e) {}
 }
@@ -110,7 +118,8 @@ function startMerge(L) { if (artPending > 0) { toast('Chargement des illustratio
 function newGame(level) { if (artPending > 0) { toast('Chargement des illustrations…'); return; }
   paused = false;
   if (!level || level.infinite) selTier = 0;
-  game = new TDGame({ level: level || INFINITE, map: MAPDATA.map }); M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
+  const fl = MAPDATA.raw ? ((!level || level.infinite) ? Math.floor(Math.random() * 2) : (LFLIP[level.id] || 0)) : 0;
+  game = new TDGame({ level: level || INFINITE, map: mapFor(fl) }); game.flip = fl; M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
   settled = false; drag = null; ad = null; sel = null; banner = null; scene = 'game'; speed = 1;
   track('run_start', { level: game.level.id, runs: save.runs, vip: save.vip });
 }
@@ -321,9 +330,34 @@ function tinted(name, tint) {
   const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); g.globalCompositeOperation = 'source-atop'; g.fillStyle = tint; g.globalAlpha = 0.5; g.fillRect(0, 0, c.width, c.height);
   tintCache[key] = c; return c;
 }
+/* Flèches animées le long de la route + marqueur d'entrée des monstres */
+function drawPathArrows() {
+  const m = game.map, t = performance.now() / 1000, gap = 44, off = (t * 26) % gap;
+  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let d = off; d < m.total - 30; d += gap) {
+    const p = m.at(d); if (p.x < 8 || p.x > W - 8 || p.y < 30 || p.y > H - 56) continue;
+    const a = Math.min(1, d / 50, (m.total - d) / 80) * (0.5 + 0.3 * Math.sin(t * 3 - d * 0.045));
+    if (a <= 0.02) continue;
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang);
+    ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(3, 0); ctx.lineTo(-4, 6);
+    ctx.strokeStyle = 'rgba(20,12,8,' + (a * 0.8) + ')'; ctx.lineWidth = 5.5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,214,120,' + a + ')'; ctx.lineWidth = 2.8; ctx.stroke();
+    ctx.restore();
+  }
+  let d0 = 0; for (; d0 < m.total; d0 += 6) { const q = m.at(d0); if (q.x > 14 && q.x < W - 14 && q.y > 36 && q.y < H - 60) break; }
+  const q = m.at(d0), pl = 0.5 + 0.5 * Math.sin(t * 4);
+  ctx.translate(q.x, q.y); ctx.rotate(q.ang);
+  const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 26 + pl * 6); g.addColorStop(0, 'rgba(255,60,40,0.55)'); g.addColorStop(1, 'rgba(255,60,40,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 26 + pl * 6, 0, 6.2832); ctx.fill();
+  for (let k = 0; k < 2; k++) { const x = -8 + k * 9 + pl * 3; ctx.beginPath(); ctx.moveTo(x - 4, -8); ctx.lineTo(x + 5, 0); ctx.lineTo(x - 4, 8); ctx.strokeStyle = 'rgba(30,6,4,0.85)'; ctx.lineWidth = 6.5; ctx.stroke(); ctx.strokeStyle = k ? '#ff5a3c' : '#ff8a5c'; ctx.lineWidth = 3.4; ctx.stroke(); }
+  ctx.restore();
+}
 function drawDecor() {
   const m = game.map;
-  if (art['map1.jpg'] && MAPDATA.painted) { coverImage(art['map1.jpg'], 0, 0, W, H); return; }
+  if (art['map1.jpg'] && MAPDATA.painted) {
+    const fl = game.flip || 0; ctx.save(); if (fl) { ctx.translate(fl & 1 ? W : 0, fl & 2 ? H : 0); ctx.scale(fl & 1 ? -1 : 1, fl & 2 ? -1 : 1); }
+    coverImage(art['map1.jpg'], 0, 0, W, H); ctx.restore(); drawPathArrows(); return;
+  }
   if (art['battle.jpg']) { coverImage(art['battle.jpg'], 0, 0, W, H); ctx.fillStyle = 'rgba(8,6,12,0.55)'; ctx.fillRect(0, 0, W, H); }
   else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#10161a'); g.addColorStop(1, '#0a1014'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -333,6 +367,7 @@ function drawDecor() {
   poly(); ctx.strokeStyle = 'rgba(190,185,200,0.25)'; ctx.lineWidth = m.roadHalf * 1.1; ctx.stroke();
   ctx.restore();
   const e = m.end; if (art['ic_wall.png']) drawSprite(art['ic_wall.png'], e[0], e[1], 54);
+  drawPathArrows();
 }
 function slotPos(i) { return game.map.slots[i]; }
 function slotAt(p, rad) {
