@@ -33,6 +33,17 @@ const TCFG = {
     necro:    { name: 'Nécromancien',  sprite: 'necro',    hp: 2.8,  spd: 0.62, gold: 3.2, size: 58, summons: true },
     boss:     { name: 'Dragon d’os',   sprite: 'boss',     hp: 20,   spd: 0.38, gold: 12,  size: 92, boss: true },
     warlord:  { name: 'Seigneur de guerre', sprite: 'warlord', hp: 9, spd: 0.5, gold: 7, size: 80, boss: true },
+    zombie:   { name: 'Zombie',        sprite: 'zombie',   hp: 2,    spd: 0.7,  gold: 1.8, size: 52 },
+    imp:      { name: 'Diablotin',     sprite: 'imp',      hp: 0.6,  spd: 1.8,  gold: 1,   size: 40, swarm: 3 },
+    dwolf:    { name: 'Loup des ombres', sprite: 'dwolf',  hp: 1,    spd: 1.7,  gold: 1.4, size: 44, swarm: 2 },
+    spider:   { name: 'Araignée funeste', sprite: 'spider', hp: 1.3,  spd: 1.15, gold: 1.8, size: 42 },
+    gargoyle: { name: 'Gargouille',    sprite: 'gargoyle', hp: 1.9,  spd: 1.15, gold: 2.6, size: 54, fly: true },
+    orc:      { name: 'Brute orque',   sprite: 'orc',      hp: 4.2,  spd: 0.7,  gold: 3.2, size: 60, armor: 'plate' },
+    cultist:  { name: 'Cultiste',      sprite: 'cultist',  hp: 1.4,  spd: 1.05, gold: 2,   size: 52, armor: 'ghost' },
+    vampire:  { name: 'Vampire',       sprite: 'vampire',  hp: 2.6,  spd: 1.0,  gold: 3.4, size: 58, armor: 'ghost' },
+    armor:    { name: 'Armure hantée', sprite: 'armor',    hp: 5,    spd: 0.6,  gold: 3.8, size: 62, armor: 'plate' },
+    golem:    { name: 'Golem de pierre', sprite: 'golem',  hp: 7,    spd: 0.42, gold: 5,   size: 66, armor: 'plate' },
+    lich:     { name: 'Roi liche',     sprite: 'lich',     hp: 34,   spd: 0.34, gold: 30,  size: 110, boss: true },
   },
 };
 /* Efficacité par type de dégâts : [archer, mage, lance] */
@@ -121,15 +132,15 @@ const LEVELS = [
     story: 'Des ombres volent au-dessus du chemin, droit vers la porte. Les archers les voient mieux que personne.' },
   { id: 5, name: 'Les chevaliers déchus', waves: 12, diff: 3.2, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight'], reward: 58,
     story: 'Les anciens gardes reviennent, bardés d’acier. Les flèches rebondissent : appelle les mages.' },
-  { id: 6, name: 'La brume spectrale', waves: 12, diff: 4.2, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith'], reward: 66,
+  { id: 6, name: 'La brume spectrale', waves: 12, diff: 4.2, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3]], reward: 66,
     story: 'La brume prend forme. Les spectres glissent, indifférents au métal.' },
-  { id: 7, name: 'Le chaman des cendres', waves: 14, diff: 5.4, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman'], reward: 75,
+  { id: 7, name: 'Le chaman des cendres', waves: 14, diff: 5.4, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3], 'shaman', ['imp', 4]], reward: 75,
     story: 'Un chaman soigne les siens. Frappe-le en premier, ou tu ne finiras jamais.' },
-  { id: 8, name: 'Le dragon d’os', waves: 15, diff: 7.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman', 'necro'], reward: 110, boss: true,
+  { id: 8, name: 'Le dragon d’os', waves: 15, diff: 7.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3], 'shaman', ['imp', 4], 'necro', ['dwolf', 5]], reward: 110, boss: true,
     story: 'Le nécromancien a réveillé le dragon de la première guerre. C’est la fin de la nuit… ou la tienne.' },
-  { id: 9, name: 'La plaine écarlate', waves: 16, diff: 9.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman', 'necro'], reward: 130, miniboss: true,
+  { id: 9, name: 'La plaine écarlate', waves: 16, diff: 9.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3], 'shaman', ['imp', 4], 'necro', ['dwolf', 3], ['spider', 4], ['orc', 5], ['gargoyle', 6]], reward: 130, miniboss: true,
     story: 'Sous la lune de sang, les morts ne dorment plus. Le seigneur de guerre mène la horde vers la porte.' },
-  { id: 10, name: 'Le trône du roi liche', waves: 20, diff: 13, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman', 'necro'], reward: 220, boss: true, bossKind: 'lich',
+  { id: 10, name: 'Le trône du roi liche', waves: 20, diff: 13, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3], 'shaman', ['imp', 4], 'necro', ['dwolf', 3], ['spider', 3], ['orc', 4], ['gargoyle', 5], ['cultist', 6], ['vampire', 8], ['armor', 10], ['golem', 12]], reward: 220, boss: true, bossKind: 'lich',
     story: 'Au cœur du cimetière, le roi liche se lève de son trône. Aucune vague ne sera la dernière tant qu’il vivra.' },
 ];
 const K_OK = k => !!TCFG.KINDS[k];
@@ -174,8 +185,9 @@ class TDGame {
   pool(w) {
     const L = this.level, out = [];
     const intro = L.infinite
-      ? [['skeleton', 1, 5], ['rat', 3, 3], ['ghoul', 5, 3], ['bat', 7, 2.5], ['knight', 9, 2.5], ['wraith', 11, 2.5], ['shaman', 13, 1.5], ['necro', 15, 1.2]]
-      : L.unlock.map((k, i) => [k, i === 0 ? 1 : (i === L.unlock.length - 1 && L.unlock.length > 1 ? 3 : 1 + Math.min(i, 3)), i === 0 ? 5 : 2.5]);
+      ? [['skeleton', 1, 5], ['rat', 3, 3], ['ghoul', 5, 3], ['bat', 7, 2.5], ['knight', 9, 2.5], ['wraith', 11, 2.5], ['shaman', 13, 1.5], ['necro', 15, 1.2],
+         ['zombie', 6, 2], ['imp', 8, 2], ['dwolf', 10, 2], ['spider', 12, 2], ['gargoyle', 14, 2], ['orc', 16, 2], ['cultist', 18, 1.6], ['vampire', 20, 1.6], ['armor', 22, 1.4], ['golem', 25, 1.2]]
+      : L.unlock.map((u, i) => Array.isArray(u) ? [u[0], u[1], 2] : [u, i === 0 ? 1 : (i === L.unlock.length - 1 && L.unlock.length > 1 ? 3 : 1 + Math.min(i, 3)), i === 0 ? 5 : 2.5]);
     for (const [k, from, wt] of intro) if (w >= from) out.push([k, wt]);
     return out;
   }

@@ -50,6 +50,20 @@ const CFG = {
     wraith:   { glyph: '👻', hp: 0.7, spd: 1.7, gold: 1.5 },
     boss:     { glyph: '🐉', hp: 16,  spd: 0.5, gold: 10, boss: true },
     warlord:  { glyph: '⚔️', hp: 8,   spd: 0.5, gold: 7,  boss: true },
+    rat:      { glyph: '🐀', hp: 0.45, spd: 1.5, gold: 0.7 },
+    bat:      { glyph: '🦇', hp: 0.55, spd: 1.8, gold: 1 },
+    zombie:   { glyph: '🧟', hp: 2,   spd: 0.7, gold: 1.8 },
+    imp:      { glyph: '👹', hp: 0.65, spd: 1.7, gold: 1.1 },
+    dwolf:    { glyph: '🐺', hp: 1,   spd: 1.6, gold: 1.4 },
+    spider:   { glyph: '🕷️', hp: 1.3, spd: 1.2, gold: 1.8 },
+    knight:   { glyph: '🛡️', hp: 3.2, spd: 0.55, gold: 2.6 },
+    gargoyle: { glyph: '🗿', hp: 1.9, spd: 1.1, gold: 2.6 },
+    orc:      { glyph: '👺', hp: 4,   spd: 0.65, gold: 3.2 },
+    cultist:  { glyph: '🧙', hp: 1.5, spd: 1.0, gold: 2 },
+    vampire:  { glyph: '🧛', hp: 2.6, spd: 1.0, gold: 3.4 },
+    armor:    { glyph: '⚔️', hp: 5,   spd: 0.6, gold: 3.8 },
+    golem:    { glyph: '🪨', hp: 7,   spd: 0.42, gold: 5 },
+    lich:     { glyph: '👑', hp: 26,  spd: 0.4, gold: 22, boss: true },
   },
 };
 
@@ -111,6 +125,7 @@ class Game {
     const pool = [['skeleton', 5]];
     if (w >= 3) pool.push(['ghoul', 2 + Math.min(w, 10) * 0.2]);
     if (w >= 5) pool.push(['wraith', 1.5]);
+    for (const [k, from, wt] of [['rat', 2, 2], ['bat', 4, 1.5], ['zombie', 4, 1.5], ['imp', 6, 1.5], ['dwolf', 7, 1.5], ['spider', 8, 1.5], ['knight', 9, 1.5], ['orc', 10, 1.4], ['gargoyle', 11, 1.4], ['cultist', 12, 1.3], ['vampire', 14, 1.3], ['armor', 16, 1.2], ['golem', 18, 1.1]]) if (w >= from) pool.push([k, wt]);
     const tot = pool.reduce((s, p) => s + p[1], 0);
     let r = this.rng() * tot;
     for (const [k, wgt] of pool) { r -= wgt; if (r <= 0) return k; }
@@ -123,7 +138,7 @@ class Game {
     const n = 6 + Math.floor(w * 1.5);
     const q = [];
     for (let i = 0; i < n; i++) q.push(this.pickKind(w));
-    if (w % 5 === 0) q.splice(Math.floor(n / 2), 0, w % 10 === 5 ? 'warlord' : 'boss');
+    if (w % 5 === 0) q.splice(Math.floor(n / 2), 0, (this.level && this.level.bossKind === 'lich' && w === this.level.waves) ? 'lich' : (w % 10 === 5 ? 'warlord' : 'boss'));
     this.spawnQ = q;
     this.spawnGap = Math.max(0.5, 1.15 - 0.025 * w);
     this.spawnT = 1.0;
@@ -477,6 +492,17 @@ const TCFG = {
     necro:    { name: 'Nécromancien',  sprite: 'necro',    hp: 2.8,  spd: 0.62, gold: 3.2, size: 58, summons: true },
     boss:     { name: 'Dragon d’os',   sprite: 'boss',     hp: 20,   spd: 0.38, gold: 12,  size: 92, boss: true },
     warlord:  { name: 'Seigneur de guerre', sprite: 'warlord', hp: 9, spd: 0.5, gold: 7, size: 80, boss: true },
+    zombie:   { name: 'Zombie',        sprite: 'zombie',   hp: 2,    spd: 0.7,  gold: 1.8, size: 52 },
+    imp:      { name: 'Diablotin',     sprite: 'imp',      hp: 0.6,  spd: 1.8,  gold: 1,   size: 40, swarm: 3 },
+    dwolf:    { name: 'Loup des ombres', sprite: 'dwolf',  hp: 1,    spd: 1.7,  gold: 1.4, size: 44, swarm: 2 },
+    spider:   { name: 'Araignée funeste', sprite: 'spider', hp: 1.3,  spd: 1.15, gold: 1.8, size: 42 },
+    gargoyle: { name: 'Gargouille',    sprite: 'gargoyle', hp: 1.9,  spd: 1.15, gold: 2.6, size: 54, fly: true },
+    orc:      { name: 'Brute orque',   sprite: 'orc',      hp: 4.2,  spd: 0.7,  gold: 3.2, size: 60, armor: 'plate' },
+    cultist:  { name: 'Cultiste',      sprite: 'cultist',  hp: 1.4,  spd: 1.05, gold: 2,   size: 52, armor: 'ghost' },
+    vampire:  { name: 'Vampire',       sprite: 'vampire',  hp: 2.6,  spd: 1.0,  gold: 3.4, size: 58, armor: 'ghost' },
+    armor:    { name: 'Armure hantée', sprite: 'armor',    hp: 5,    spd: 0.6,  gold: 3.8, size: 62, armor: 'plate' },
+    golem:    { name: 'Golem de pierre', sprite: 'golem',  hp: 7,    spd: 0.42, gold: 5,   size: 66, armor: 'plate' },
+    lich:     { name: 'Roi liche',     sprite: 'lich',     hp: 34,   spd: 0.34, gold: 30,  size: 110, boss: true },
   },
 };
 /* Efficacité par type de dégâts : [archer, mage, lance] */
@@ -565,15 +591,15 @@ const LEVELS = [
     story: 'Des ombres volent au-dessus du chemin, droit vers la porte. Les archers les voient mieux que personne.' },
   { id: 5, name: 'Les chevaliers déchus', waves: 12, diff: 3.2, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight'], reward: 58,
     story: 'Les anciens gardes reviennent, bardés d’acier. Les flèches rebondissent : appelle les mages.' },
-  { id: 6, name: 'La brume spectrale', waves: 12, diff: 4.2, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith'], reward: 66,
+  { id: 6, name: 'La brume spectrale', waves: 12, diff: 4.2, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3]], reward: 66,
     story: 'La brume prend forme. Les spectres glissent, indifférents au métal.' },
-  { id: 7, name: 'Le chaman des cendres', waves: 14, diff: 5.4, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman'], reward: 75,
+  { id: 7, name: 'Le chaman des cendres', waves: 14, diff: 5.4, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3], 'shaman', ['imp', 4]], reward: 75,
     story: 'Un chaman soigne les siens. Frappe-le en premier, ou tu ne finiras jamais.' },
-  { id: 8, name: 'Le dragon d’os', waves: 15, diff: 7.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman', 'necro'], reward: 110, boss: true,
+  { id: 8, name: 'Le dragon d’os', waves: 15, diff: 7.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3], 'shaman', ['imp', 4], 'necro', ['dwolf', 5]], reward: 110, boss: true,
     story: 'Le nécromancien a réveillé le dragon de la première guerre. C’est la fin de la nuit… ou la tienne.' },
-  { id: 9, name: 'La plaine écarlate', waves: 16, diff: 9.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman', 'necro'], reward: 130, miniboss: true,
+  { id: 9, name: 'La plaine écarlate', waves: 16, diff: 9.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3], 'shaman', ['imp', 4], 'necro', ['dwolf', 3], ['spider', 4], ['orc', 5], ['gargoyle', 6]], reward: 130, miniboss: true,
     story: 'Sous la lune de sang, les morts ne dorment plus. Le seigneur de guerre mène la horde vers la porte.' },
-  { id: 10, name: 'Le trône du roi liche', waves: 20, diff: 13, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman', 'necro'], reward: 220, boss: true, bossKind: 'lich',
+  { id: 10, name: 'Le trône du roi liche', waves: 20, diff: 13, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', ['zombie', 3], 'shaman', ['imp', 4], 'necro', ['dwolf', 3], ['spider', 3], ['orc', 4], ['gargoyle', 5], ['cultist', 6], ['vampire', 8], ['armor', 10], ['golem', 12]], reward: 220, boss: true, bossKind: 'lich',
     story: 'Au cœur du cimetière, le roi liche se lève de son trône. Aucune vague ne sera la dernière tant qu’il vivra.' },
 ];
 const K_OK = k => !!TCFG.KINDS[k];
@@ -618,8 +644,9 @@ class TDGame {
   pool(w) {
     const L = this.level, out = [];
     const intro = L.infinite
-      ? [['skeleton', 1, 5], ['rat', 3, 3], ['ghoul', 5, 3], ['bat', 7, 2.5], ['knight', 9, 2.5], ['wraith', 11, 2.5], ['shaman', 13, 1.5], ['necro', 15, 1.2]]
-      : L.unlock.map((k, i) => [k, i === 0 ? 1 : (i === L.unlock.length - 1 && L.unlock.length > 1 ? 3 : 1 + Math.min(i, 3)), i === 0 ? 5 : 2.5]);
+      ? [['skeleton', 1, 5], ['rat', 3, 3], ['ghoul', 5, 3], ['bat', 7, 2.5], ['knight', 9, 2.5], ['wraith', 11, 2.5], ['shaman', 13, 1.5], ['necro', 15, 1.2],
+         ['zombie', 6, 2], ['imp', 8, 2], ['dwolf', 10, 2], ['spider', 12, 2], ['gargoyle', 14, 2], ['orc', 16, 2], ['cultist', 18, 1.6], ['vampire', 20, 1.6], ['armor', 22, 1.4], ['golem', 25, 1.2]]
+      : L.unlock.map((u, i) => Array.isArray(u) ? [u[0], u[1], 2] : [u, i === 0 ? 1 : (i === L.unlock.length - 1 && L.unlock.length > 1 ? 3 : 1 + Math.min(i, 3)), i === 0 ? 5 : 2.5]);
     for (const [k, from, wt] of intro) if (w >= from) out.push([k, wt]);
     return out;
   }
@@ -1054,7 +1081,7 @@ const MLEVELS = [
   { id: 7, name: 'Le siège des cendres', waves: 18, reward: 78, story: 'Les cendres tombent du ciel. Le dernier rempart ne tiendra pas longtemps.' },
   { id: 8, name: 'Le roi des cendres', waves: 22, boss: true, reward: 120, story: 'Le roi des morts mène l’assaut final. Tiens jusqu’à l’aube et le royaume est sauvé.' },
   { id: 9, name: 'La lune de sang', waves: 25, reward: 140, story: 'Le ciel vire au rouge. La horde ne s’arrête plus : fusionne sans relâche.' },
-  { id: 10, name: 'Le trône du roi liche', waves: 30, boss: true, reward: 240, story: 'Le roi liche en personne marche sur ta herse. C’est la dernière bataille.' },
+  { id: 10, name: 'Le trône du roi liche', waves: 30, boss: true, bossKind: 'lich', reward: 240, story: 'Le roi liche en personne marche sur ta herse. C’est la dernière bataille.' },
 ];
 let storyMode = 'td', paused = false, selTier = 0, bonView = false;
 const DIFFS = [
@@ -1184,7 +1211,7 @@ function loadArt(name, tries) {
   im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
   im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
 }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'map7.jpg', 'map8.jpg', 'map9.jpg', 'map10.jpg', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'map7.jpg', 'map8.jpg', 'map9.jpg', 'map10.jpg', 'zombie.png', 'zombie_walk.png', 'imp.png', 'imp_walk.png', 'dwolf.png', 'dwolf_walk.png', 'spider.png', 'spider_walk.png', 'gargoyle.png', 'gargoyle_walk.png', 'orc.png', 'orc_walk.png', 'cultist.png', 'cultist_walk.png', 'vampire.png', 'vampire_walk.png', 'armor.png', 'armor_walk.png', 'golem.png', 'golem_walk.png', 'lich.png', 'lich_walk.png', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -1472,7 +1499,7 @@ function drawUnits() {
 }
 
 /* ---------- Ennemis ---------- */
-const ANIM = { skeleton: { img: 'skel_walk.png', n: 6, step: 6 }, ghoul: { img: 'ghoul_walk.png', n: 6, step: 7 }, wraith: { img: 'wraith_walk.png', n: 6, step: 8 }, boss: { img: 'dragon_walk.png', n: 6, step: 10 }, warlord: { img: 'warlord_walk.png', n: 4, step: 10 }, rat: { img: 'rat_walk.png', n: 6, step: 5 }, knight: { img: 'knight_walk.png', n: 6, step: 8 }, bat: { img: 'bat_walk.png', n: 6, step: 5 }, shaman: { img: 'shaman_walk.png', n: 6, step: 7 }, necro: { img: 'necro_walk.png', n: 6, step: 8 } };
+const ANIM = { skeleton: { img: 'skel_walk.png', n: 6, step: 6 }, ghoul: { img: 'ghoul_walk.png', n: 6, step: 7 }, wraith: { img: 'wraith_walk.png', n: 6, step: 8 }, boss: { img: 'dragon_walk.png', n: 6, step: 10 }, warlord: { img: 'warlord_walk.png', n: 4, step: 10 }, rat: { img: 'rat_walk.png', n: 6, step: 5 }, knight: { img: 'knight_walk.png', n: 6, step: 8 }, bat: { img: 'bat_walk.png', n: 6, step: 5 }, shaman: { img: 'shaman_walk.png', n: 6, step: 7 }, necro: { img: 'necro_walk.png', n: 6, step: 8 }, zombie: { img: 'zombie_walk.png', n: 4, step: 9 }, imp: { img: 'imp_walk.png', n: 4, step: 5 }, dwolf: { img: 'dwolf_walk.png', n: 4, step: 6 }, spider: { img: 'spider_walk.png', n: 4, step: 6 }, gargoyle: { img: 'gargoyle_walk.png', n: 4, step: 7 }, orc: { img: 'orc_walk.png', n: 4, step: 9 }, cultist: { img: 'cultist_walk.png', n: 4, step: 8 }, vampire: { img: 'vampire_walk.png', n: 4, step: 8 }, armor: { img: 'armor_walk.png', n: 4, step: 9 }, golem: { img: 'golem_walk.png', n: 4, step: 10 }, lich: { img: 'lich_walk.png', n: 4, step: 10 } };
 function drawEnemies() {
   const t = performance.now() / 1000;
   const list = game.enemies.filter(e => e.d > 0).map(e => ({ e, p: game.pos(e) })).sort((a, b) => a.p.y - b.p.y);
@@ -1809,7 +1836,7 @@ function drawMenu() {
 }
 
 /* ---------- Carte de l'histoire ---------- */
-const TIPS = { rat: 'Le lancier les perce par dizaines.', ghoul: 'Lente mais très résistante.', bat: 'Elle vole droit vers la porte : les archers la visent bien.', knight: 'Armure : les flèches rebondissent, les mages la brisent.', wraith: 'Insensible aux armes : la magie la touche.', shaman: 'Il soigne ses alliés : tue-le en premier !', necro: 'Il invoque des squelettes en continu.', boss: 'Un dragon ! Garde ton sort de feu pour lui.' };
+const TIPS = { zombie: 'Lent et costaud : le lancier le perce.', imp: 'Ils arrivent par trois et courent vite.', dwolf: 'Rapide : ils arrivent par deux.', spider: 'Rapide et sournoise : vise-la tôt.', gargoyle: 'Elle vole : les archers la visent bien.', orc: 'Armure : les mages la brisent.', cultist: 'Insensible aux armes : la magie la touche.', vampire: 'Insensible aux armes : la magie la touche.', armor: 'Armure : appelle les mages.', golem: 'Une muraille de pierre : concentre les tirs.', lich: 'Le roi liche ! Garde ton sort de feu pour lui.', rat: 'Le lancier les perce par dizaines.', ghoul: 'Lente mais très résistante.', bat: 'Elle vole droit vers la porte : les archers la visent bien.', knight: 'Armure : les flèches rebondissent, les mages la brisent.', wraith: 'Insensible aux armes : la magie la touche.', shaman: 'Il soigne ses alliés : tue-le en premier !', necro: 'Il invoque des squelettes en continu.', boss: 'Un dragon ! Garde ton sort de feu pour lui.' };
 
 /* ---------- Médaillons de niveau (cadre métal peint + numéro) ---------- */
 function medal(x, y, r, open, st, on, pulse, kind, num, boss) {
@@ -1844,13 +1871,13 @@ function drawStory() {
   panel(16, 340, 328, 232);
   text('Niveau ' + L.id + ' · ' + L.name, W / 2, 380, 15, '#e6c36e', 'center', '700');
   wrap(open ? L.story : 'Termine le niveau précédent pour débloquer celui-ci.', W / 2, 408, 250, 12, 16, '#d9ccb5');
-  const nk = storyMode === 'td' ? L.unlock[L.unlock.length - 1] : null;
+  const nk = storyMode === 'td' ? (u => Array.isArray(u) ? u[0] : u)(L.unlock[L.unlock.length - 1]) : null;
   if (storyMode === 'merge') { if (open) wrap('Objectif : survivre à ' + L.waves + ' vagues' + (L.boss ? ' et vaincre le boss' : '') + '.', W / 2, 492, 270, 12, 16, '#9a8fa8'); }
   else if (open) {
     const K = TCFG.KINDS[L.boss ? (L.bossKind && TCFG.KINDS[L.bossKind] ? L.bossKind : 'boss') : nk], im = tinted(K.sprite + '.png', K.tint);
     if (im) { const h = 44, w = im.width * h / im.height; ctx.drawImage(im, 52 - w / 2, 508 - h, w, h); }
     text((L.id === 1 ? 'Ennemi : ' : 'Nouveau : ') + K.name, 84, 482, 12, '#e6c36e', 'left', '700');
-    wrap(TIPS[L.boss ? 'boss' : nk] || 'Tiens bon jusqu’à l’aube.', 84, 502, 232, 11, 14, '#9a8fa8', 'left');
+    wrap(TIPS[L.boss ? (L.bossKind && TCFG.KINDS[L.bossKind] ? L.bossKind : 'boss') : nk] || 'Tiens bon jusqu’à l’aube.', 84, 502, 232, 11, 14, '#9a8fa8', 'left');
   }
   if (!tierOK(L, selTier)) selTier = 0;
   text(L.waves + ' vagues · ' + ((selTier === 0 ? (SP()[L.id] || 0) > 0 : dtOf(L) > selTier) ? 'récompense déjà obtenue' : 'récompense : ' + Math.round(L.reward * DIFFS[selTier].rw) + ' 🔥') + (selTier ? ' · ' + DIFFS[selTier].n : ''), W / 2, 526, 11, '#e6c36e', 'center', '500');
@@ -1994,7 +2021,7 @@ function drawWall() {
 }
 
 /* ---------- Ennemis ---------- */
-const ENEMY_H = { skeleton: 46, ghoul: 46, wraith: 52, boss: 88, warlord: 80 };
+const ENEMY_H = { skeleton: 46, ghoul: 46, wraith: 52, boss: 88, warlord: 80, zombie: 50, imp: 40, dwolf: 40, spider: 40, gargoyle: 50, orc: 56, cultist: 50, vampire: 54, armor: 58, golem: 62, lich: 100, rat: 32, bat: 40, knight: 54 };
 function drawEnemies() {
   const t = performance.now() / 1000;
   for (const e of game.enemies) {
@@ -2308,7 +2335,7 @@ function handleEvents() {
     if (save.set.sfx) AUDIO.event(e);
     if (e.t === 'leak' && save.set.vib) buzz(40);
     if (e.t === 'wave') {
-      const L = game.level, boss = game.spawnQ.some(q => q.k === 'boss' || q.k === 'warlord');
+      const L = game.level, boss = game.spawnQ.some(q => q.k === 'boss' || q.k === 'warlord' || q.k === 'lich' || q === 'boss' || q === 'warlord' || q === 'lich');
       banner = { s: (boss ? '⚠ ' : '') + (L.infinite ? 'Vague ' + game.wave : 'Vague ' + game.wave + '/' + L.waves), sub: boss ? 'Un boss approche !' : null, t: 2.2 };
       const fresh = [...new Set(game.spawnQ.map(q => q.k))].filter(k => !save.seen[k] && TIPS[k]);
       if (fresh.length) { const k = fresh[0]; save.seen[k] = 1; persist(); banner.s = '⚠ ' + TCFG.KINDS[k].name; banner.sub = TIPS[k]; banner.t = 3.6; }

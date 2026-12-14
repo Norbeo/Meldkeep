@@ -24,6 +24,20 @@ const CFG = {
     wraith:   { glyph: '👻', hp: 0.7, spd: 1.7, gold: 1.5 },
     boss:     { glyph: '🐉', hp: 16,  spd: 0.5, gold: 10, boss: true },
     warlord:  { glyph: '⚔️', hp: 8,   spd: 0.5, gold: 7,  boss: true },
+    rat:      { glyph: '🐀', hp: 0.45, spd: 1.5, gold: 0.7 },
+    bat:      { glyph: '🦇', hp: 0.55, spd: 1.8, gold: 1 },
+    zombie:   { glyph: '🧟', hp: 2,   spd: 0.7, gold: 1.8 },
+    imp:      { glyph: '👹', hp: 0.65, spd: 1.7, gold: 1.1 },
+    dwolf:    { glyph: '🐺', hp: 1,   spd: 1.6, gold: 1.4 },
+    spider:   { glyph: '🕷️', hp: 1.3, spd: 1.2, gold: 1.8 },
+    knight:   { glyph: '🛡️', hp: 3.2, spd: 0.55, gold: 2.6 },
+    gargoyle: { glyph: '🗿', hp: 1.9, spd: 1.1, gold: 2.6 },
+    orc:      { glyph: '👺', hp: 4,   spd: 0.65, gold: 3.2 },
+    cultist:  { glyph: '🧙', hp: 1.5, spd: 1.0, gold: 2 },
+    vampire:  { glyph: '🧛', hp: 2.6, spd: 1.0, gold: 3.4 },
+    armor:    { glyph: '⚔️', hp: 5,   spd: 0.6, gold: 3.8 },
+    golem:    { glyph: '🪨', hp: 7,   spd: 0.42, gold: 5 },
+    lich:     { glyph: '👑', hp: 26,  spd: 0.4, gold: 22, boss: true },
   },
 };
 
@@ -85,6 +99,7 @@ class Game {
     const pool = [['skeleton', 5]];
     if (w >= 3) pool.push(['ghoul', 2 + Math.min(w, 10) * 0.2]);
     if (w >= 5) pool.push(['wraith', 1.5]);
+    for (const [k, from, wt] of [['rat', 2, 2], ['bat', 4, 1.5], ['zombie', 4, 1.5], ['imp', 6, 1.5], ['dwolf', 7, 1.5], ['spider', 8, 1.5], ['knight', 9, 1.5], ['orc', 10, 1.4], ['gargoyle', 11, 1.4], ['cultist', 12, 1.3], ['vampire', 14, 1.3], ['armor', 16, 1.2], ['golem', 18, 1.1]]) if (w >= from) pool.push([k, wt]);
     const tot = pool.reduce((s, p) => s + p[1], 0);
     let r = this.rng() * tot;
     for (const [k, wgt] of pool) { r -= wgt; if (r <= 0) return k; }
@@ -97,7 +112,7 @@ class Game {
     const n = 6 + Math.floor(w * 1.5);
     const q = [];
     for (let i = 0; i < n; i++) q.push(this.pickKind(w));
-    if (w % 5 === 0) q.splice(Math.floor(n / 2), 0, w % 10 === 5 ? 'warlord' : 'boss');
+    if (w % 5 === 0) q.splice(Math.floor(n / 2), 0, (this.level && this.level.bossKind === 'lich' && w === this.level.waves) ? 'lich' : (w % 10 === 5 ? 'warlord' : 'boss'));
     this.spawnQ = q;
     this.spawnGap = Math.max(0.5, 1.15 - 0.025 * w);
     this.spawnT = 1.0;
