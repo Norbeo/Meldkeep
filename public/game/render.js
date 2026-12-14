@@ -387,7 +387,7 @@ function button(rect, label, sub, enabled, accent) {
   ctx.lineWidth = 2; ctx.strokeStyle = enabled ? '#c9a15a' : '#3a3244'; ctx.stroke(); }
   const a = enabled ? 1 : 0.45;
   ctx.globalAlpha = a;
-  if (sub) { if (!paintTitle(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 24, rect.w - 40, 30)) text(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 15, '#f3e6c8'); let ss = 13; const sw = tw(sub, 13); if (sw > rect.w - 14) ss = Math.max(9, 13 * (rect.w - 14) / sw); text(sub, rect.x + rect.w / 2, rect.y + rect.h / 2 + 11, ss, '#e6c36e', 'center', '500'); }
+  if (sub) { if (!paintTitle(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 24, rect.w - 40, 30)) text(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, Math.min(15, 15 * (rect.w - 12) / (tw(label, 15) + 18)), '#f3e6c8'); let ss = 13; const sw = tw(sub, 13); if (sw > rect.w - 14) ss = Math.max(7, 12 * (rect.w - 16) / sw); text(sub, rect.x + rect.w / 2, rect.y + rect.h / 2 + 11, ss, '#e6c36e', 'center', '500'); }
   else if (label === '⚙') glyph('gear', rect.x + rect.w / 2, rect.y + rect.h / 2, Math.min(26, rect.h * 0.55));
   else if (label.endsWith(' ▶')) { const l = label.slice(0, -2), tw = l.length * 7.6; text(l, rect.x + rect.w / 2 - 9, rect.y + rect.h / 2, 15, '#f3e6c8'); glyph('arrow', rect.x + rect.w / 2 + tw / 2 + 1, rect.y + rect.h / 2, 15); }
   else if (/^(Retour|Jouer|Rejouer)$/.test(label)) text(label, rect.x + rect.w / 2, rect.y + rect.h / 2, 19, '#f3e6c8', 'center', '700');
@@ -418,12 +418,12 @@ function drawPathArrows() {
     else { ctx.rotate(-1.5708); ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(3, 0); ctx.lineTo(-4, 6); ctx.strokeStyle = 'rgba(255,214,120,' + a + ')'; ctx.lineWidth = 2.8; ctx.stroke(); }
     ctx.restore();
   }
-  let d0 = 0; for (; d0 < m.total; d0 += 6) { const q = m.at(d0); if (q.x > 14 && q.x < W - 14 && q.y > 36 && q.y < H - 60) break; }
+  let d0 = 0; for (; d0 < m.total; d0 += 6) { const q = m.at(d0); if (q.x > 14 && q.x < W - 14 && q.y > 68 && q.y < H - 60) break; }
   const q = m.at(d0), pl = 0.5 + 0.5 * Math.sin(t * 4);
   ctx.translate(q.x, q.y); ctx.rotate(q.ang);
   const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 26 + pl * 6); g.addColorStop(0, 'rgba(255,60,40,0.55)'); g.addColorStop(1, 'rgba(255,60,40,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 26 + pl * 6, 0, 6.2832); ctx.fill();
-  const ri = art['ar_red.png']; if (ri) { ctx.rotate(1.5708); const w = 34 + pl * 4, h = w * ri.height / ri.width; ctx.drawImage(ri, -w / 2, -h / 2, w, h); }
+  const ri = art['ar_red.png']; if (ri) { ctx.rotate(1.5708); const w = 40 + pl * 5, h = w * ri.height / ri.width; ctx.drawImage(ri, -w / 2, -h / 2, w, h); }
   else { for (let k = 0; k < 2; k++) { const x = -8 + k * 9 + pl * 3; ctx.beginPath(); ctx.moveTo(x - 4, -8); ctx.lineTo(x + 5, 0); ctx.lineTo(x - 4, 8); ctx.strokeStyle = 'rgba(255,60,40,0.9)'; ctx.lineWidth = 3; ctx.stroke(); } }
   ctx.restore();
 }
@@ -1271,7 +1271,7 @@ function drawButtons() {
   const cost = game.summonCost(), full = game.emptyCells().length === 0;
   const ok = game.state === 'play' && game.gold >= cost && !full;
   button(BTN.summon, full ? 'Plateau plein' : 'Invoquer', full ? 'Fusionne !' : '🪙 ' + cost, ok, '#5a2b2b');
-  button(BTN.ad, '📺 Gratuit', game.adLeft > 0 ? 'Champion' : 'Épuisé', game.adLeft > 0 && game.state === 'play', '#2b4a3a');
+  button(BTN.ad, '📺 Offert', game.adLeft > 0 ? 'Champion' : 'Épuisé', game.adLeft > 0 && game.state === 'play', '#2b4a3a');
   button(BTN.speed, 'x' + speed, null, true, '#2f2a4a');
 }
 function drawChoose() {
