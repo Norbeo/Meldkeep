@@ -100,13 +100,14 @@ function loadMapFile() {
     fetch('assets/map1.json').then(r => r.ok ? r.json() : null).then(j => {
       if (!j || !j.path) return;
       MAPDATA = { map: buildMap(j.path, { roadHalf: j.roadHalf, slotPos: j.slots }), painted: true, raw: j }; flipCache = {};
-    }).catch(() => {});
-  } catch (e) {}
+    }).catch(() => {}).then(() => { mapDone = true; });
+  } catch (e) { mapDone = true; }
 }
 loadMapFile();
+try { Promise.all(['500', '600', '700', '800'].map(w => document.fonts.load(w + ' 20px Cinzel'))).catch(() => {}).then(() => { fontsDone = true; }); } catch (e) { fontsDone = true; }
 
 let game = new TDGame({ map: MAPDATA.map });
-let scene = 'menu';           // 'menu' | 'story' | 'game' | 'ups' | 'shop' | 'settings'
+let scene = 'loading';        // 'loading' | 'menu' | 'story' | 'game' | 'ups' | 'shop' | 'settings'
 let speed = 1, drag = null, ad = null, pay = null, settled = false, selLevel = 0, sel = null, banner = null, wipe = 0;
 const toasts = [];
 function noteRare(list, TY) {
@@ -186,15 +187,15 @@ function finishAd() { const k = ad.kind; ad = null; grantAd(k); }
 
 /* ---------- Illustrations peintes (facultatives : le jeu garde un décor de secours) ---------- */
 const art = {};
-let artPending = 0;
+let artPending = 0, artTotal = 0, mapDone = false, fontsDone = false, loadT = 0;
 function loadArt(name, tries) {
-  tries = tries || 0; if (!tries) artPending++;
+  tries = tries || 0; if (!tries) { artPending++; artTotal++; }
   const im = new Image();
   im.onload = () => { art[name] = im; artPending--; };
   im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
   im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
 }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(loadArt);
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -1254,10 +1255,22 @@ return { start, drawScene, update, down, move, up, cancel() { drag = null; }, ge
 })();
 
 /* ---------- Boucle principale ---------- */
+function drawLoading() {
+  const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120c1a'); g.addColorStop(1, '#07050a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const k = artTotal ? (artTotal - artPending) / artTotal : 0, shown = Math.min(1, Math.max(k * 0.92 + (mapDone ? 0.04 : 0) + (fontsDone ? 0.04 : 0), 0));
+  ctx.save(); ctx.shadowColor = 'rgba(230,195,110,0.55)'; ctx.shadowBlur = 24; text('MELDKEEP', W / 2, 250, 44, '#e6c36e', 'center', '800'); ctx.restore();
+  text('Fusionne · Défends · Survis', W / 2, 292, 13, '#f3e6c8', 'center', '600');
+  const bx = 50, by = 400, bw = W - 100, bh = 14;
+  ctx.fillStyle = 'rgba(0,0,0,0.6)'; rr(bx, by, bw, bh, 7); ctx.fill();
+  if (shown > 0.01) { const gr = ctx.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, '#a8742a'); gr.addColorStop(1, '#f0d27a'); ctx.fillStyle = gr; rr(bx + 1.5, by + 1.5, Math.max(10, (bw - 3) * shown), bh - 3, 5.5); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(230,195,110,0.7)'; ctx.lineWidth = 1.5; rr(bx, by, bw, bh, 7); ctx.stroke();
+  text('Chargement des illustrations… ' + Math.round(shown * 100) + ' %', W / 2, by + 36, 12, '#9a8fa8', 'center', '500');
+}
 function draw(dt) {
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
   ctx.fillStyle = '#07050a'; ctx.fillRect(0, 0, W, H);
-  if (scene === 'menu') drawMenu();
+  if (scene === 'loading') drawLoading();
+  else if (scene === 'menu') drawMenu();
   else if (scene === 'story') drawStory();
   else if (scene === 'settings') drawSettings();
   else if (scene === 'ups') drawUps();
@@ -1288,6 +1301,7 @@ function handleEvents() {
 let last = performance.now();
 function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
+  if (scene === 'loading') { loadT += dt; if ((artPending <= 0 && mapDone && fontsDone && loadT > 0.6) || loadT > 15) scene = 'menu'; }
   if (scene === 'classic') {
     if (!paused) CL.update(dt);
     noteRare(CL.game.board.flat(), window.MT.CFG.TYPES);
@@ -1307,7 +1321,7 @@ function frame(ts) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__mtDebug = () => ({ game: scene === "classic" ? CL.game : game, save, scene, MAPDATA });   // poignée de test uniquement
+window.__mtDebug = () => ({ game: scene === "classic" ? CL.game : game, save, scene, MAPDATA, load: [artPending, artTotal, mapDone, fontsDone, loadT] });   // poignée de test uniquement
 AUDIO.setSfx(save.set.sfx); AUDIO.setMusic(save.set.mus);
 
 /* ---------- Entrées tactiles / souris ---------- */
@@ -1381,6 +1395,7 @@ cv.addEventListener('pointerdown', e => {
   e.preventDefault();
   AUDIO.unlock();
   const p = pos(e);
+  if (scene === 'loading') return;
   if (scene === 'menu') { tapMenu(p); return; }
   if (scene === 'story') { tapStory(p); return; }
   if (scene === 'settings') { tapSettings(p); return; }
