@@ -33,7 +33,7 @@ const prodCard = i => ({ x: 20, y: 104 + i * 118, w: 320, h: 104 });
 const prodBuy = i => ({ x: 246, y: 104 + i * 118 + 30, w: 84, h: 44 });
 const cardRect = i => ({ x: 20, y: 132 + i * 132, w: 320, h: 124 });
 const setRow = i => ({ x: 24, y: 110 + i * 64, w: 312, h: 52 });
-const nodePos = i => { const row = Math.floor(i / 2), a = i % 2, col = row % 2 === 0 ? a : 1 - a; return { x: col ? 250 : 110, y: 102 + row * 65 }; };
+const nodePos = i => { const row = Math.floor(i / 2), a = i % 2, col = row % 2 === 0 ? a : 1 - a; return { x: col ? 250 : 110, y: 96 + row * 52 }; };
 
 const cv = document.getElementById('c');
 const ctx = cv.getContext('2d');
@@ -71,6 +71,8 @@ const MLEVELS = [
   { id: 6, name: 'La brume maudite', waves: 15, reward: 66, story: 'Une brume épaisse cache la horde. Fusionne vite : tes héros doivent monter en rang.' },
   { id: 7, name: 'Le siège des cendres', waves: 18, reward: 78, story: 'Les cendres tombent du ciel. Le dernier rempart ne tiendra pas longtemps.' },
   { id: 8, name: 'Le roi des cendres', waves: 22, boss: true, reward: 120, story: 'Le roi des morts mène l’assaut final. Tiens jusqu’à l’aube et le royaume est sauvé.' },
+  { id: 9, name: 'La lune de sang', waves: 25, reward: 140, story: 'Le ciel vire au rouge. La horde ne s’arrête plus : fusionne sans relâche.' },
+  { id: 10, name: 'Le trône du roi liche', waves: 30, boss: true, reward: 240, story: 'Le roi liche en personne marche sur ta herse. C’est la dernière bataille.' },
 ];
 let storyMode = 'td', paused = false, selTier = 0, bonView = false;
 const DIFFS = [
@@ -89,7 +91,7 @@ const SL = () => storyMode === 'merge' ? MLEVELS : LEVELS;
 const SP = () => storyMode === 'merge' ? save.mprog : save.prog;
 let MAPDATA = { map: buildMap(SPIRAL_PATH), painted: false }, flipCache = {}, mapDone = false, fontsDone = false;
 /* Cartes et entrées : chaque niveau a sa carte [numéro, miroir gauche/droite] */
-const LMAP = { 1: [0, 0], 2: [1, 0], 3: [2, 0], 4: [3, 0], 5: [4, 0], 6: [5, 0], 7: [6, 0], 8: [7, 0] };
+const LMAP = { 1: [1, 0], 2: [2, 0], 3: [3, 0], 4: [4, 0], 5: [5, 0], 6: [6, 0], 7: [7, 0], 8: [8, 0], 9: [9, 0], 10: [0, 0] };
 function mapFor(mi, fl) {
   const raw = (MAPS[mi] && MAPS[mi].raw) || MAPS[0].raw;
   if (!raw) return MAPDATA.map;
@@ -98,7 +100,7 @@ function mapFor(mi, fl) {
   return flipCache[key] = buildMap(raw.path.map(tx), { roadHalf: raw.roadHalf, slotPos: raw.slots.map(tx) });
 }
 
-const MAPS = [{ img: 'map1.jpg', json: 'assets/map1.json' }, { img: 'map2.jpg', json: 'assets/map2.json' }, { img: 'map3.jpg', json: 'assets/map3.json' }, { img: 'map4.jpg', json: 'assets/map4.json' }, { img: 'map5.jpg', json: 'assets/map5.json' }, { img: 'map6.jpg', json: 'assets/map6.json' }, { img: 'map7.jpg', json: 'assets/map7.json' }, { img: 'map8.jpg', json: 'assets/map8.json' }, { img: 'map9.jpg', json: 'assets/map9.json' }];
+const MAPS = [{ img: 'map1.jpg', json: 'assets/map1.json' }, { img: 'map2.jpg', json: 'assets/map2.json' }, { img: 'map3.jpg', json: 'assets/map3.json' }, { img: 'map4.jpg', json: 'assets/map4.json' }, { img: 'map5.jpg', json: 'assets/map5.json' }, { img: 'map6.jpg', json: 'assets/map6.json' }, { img: 'map7.jpg', json: 'assets/map7.json' }, { img: 'map8.jpg', json: 'assets/map8.json' }, { img: 'map9.jpg', json: 'assets/map9.json' }, { img: 'map10.jpg', json: 'assets/map10.json' }];
 function loadMapFile() {
   try {
     Promise.all(MAPS.map(m => fetch(m.json).then(r => r.ok ? r.json() : null).catch(() => null))).then(js => {
@@ -200,7 +202,7 @@ function loadArt(name, tries) {
   im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
   im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
 }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'map7.jpg', 'map8.jpg', 'map9.jpg', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'map7.jpg', 'map8.jpg', 'map9.jpg', 'map10.jpg', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -852,8 +854,8 @@ function drawStory() {
   SL().forEach((l, i) => { const p = nodePos(i); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }); ctx.stroke(); ctx.restore();
   SL().forEach((l, i) => {
     const p = nodePos(i), open = unlocked(l.id), st = SP()[l.id] || 0, on = selLevel === i, pulse = 0.5 + 0.5 * Math.sin(performance.now() / 300);
-    medal(p.x, p.y, 22, open, st, on, pulse, null, l.id, l.boss);
-    starsRow(p.x, p.y + 35, st, 5, 14);
+    medal(p.x, p.y, 19, open, st, on, pulse, null, l.id, l.boss);
+    starsRow(p.x, p.y + 27, st, 5, 11);
   });
   // fiche du niveau choisi
   const L = SL()[selLevel], open = unlocked(L.id), st = SP()[L.id] || 0;
@@ -863,7 +865,7 @@ function drawStory() {
   const nk = storyMode === 'td' ? L.unlock[L.unlock.length - 1] : null;
   if (storyMode === 'merge') { if (open) wrap('Objectif : survivre à ' + L.waves + ' vagues' + (L.boss ? ' et vaincre le boss' : '') + '.', W / 2, 492, 270, 12, 16, '#9a8fa8'); }
   else if (open) {
-    const K = TCFG.KINDS[L.boss ? 'boss' : nk], im = tinted(K.sprite + '.png', K.tint);
+    const K = TCFG.KINDS[L.boss ? (L.bossKind && TCFG.KINDS[L.bossKind] ? L.bossKind : 'boss') : nk], im = tinted(K.sprite + '.png', K.tint);
     if (im) { const h = 44, w = im.width * h / im.height; ctx.drawImage(im, 52 - w / 2, 508 - h, w, h); }
     text((L.id === 1 ? 'Ennemi : ' : 'Nouveau : ') + K.name, 84, 482, 12, '#e6c36e', 'left', '700');
     wrap(TIPS[L.boss ? 'boss' : nk] || 'Tiens bon jusqu’à l’aube.', 84, 502, 232, 11, 14, '#9a8fa8', 'left');
@@ -1376,7 +1378,7 @@ function tapStory(p) {
   const L = SL()[selLevel];
   for (let i = 0; i < DIFFS.length; i++) if (inRect(p, tierRect(i))) { if (tierOK(L, i)) selTier = i; else toast(i && (SP()[L.id] || 0) > 0 ? 'Termine ce niveau en ' + DIFFS[i - 1].n : 'Termine d’abord ce niveau en Normal'); return; }
   if (inRect(p, R.lvPlay)) { if (unlocked(L.id)) go(L); else toast('Termine le niveau précédent'); return; }
-  SL().forEach((l, i) => { const n = nodePos(i); if (Math.hypot(p.x - n.x, p.y - n.y) < 32) { if (selLevel === i && unlocked(l.id)) go(l); else { selLevel = i; selTier = 0; } } });
+  SL().forEach((l, i) => { const n = nodePos(i); if (Math.hypot(p.x - n.x, p.y - n.y) < 26) { if (selLevel === i && unlocked(l.id)) go(l); else { selLevel = i; selTier = 0; } } });
 }
 function tapSettings(p) {
   if (inRect(p, R.back)) { scene = 'menu'; resetArm = false; return; }

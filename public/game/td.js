@@ -127,7 +127,12 @@ const LEVELS = [
     story: 'Un chaman soigne les siens. Frappe-le en premier, ou tu ne finiras jamais.' },
   { id: 8, name: 'Le dragon d’os', waves: 15, diff: 7.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman', 'necro'], reward: 110, boss: true,
     story: 'Le nécromancien a réveillé le dragon de la première guerre. C’est la fin de la nuit… ou la tienne.' },
+  { id: 9, name: 'La plaine écarlate', waves: 16, diff: 9.5, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman', 'necro'], reward: 130, miniboss: true,
+    story: 'Sous la lune de sang, les morts ne dorment plus. Le seigneur de guerre mène la horde vers la porte.' },
+  { id: 10, name: 'Le trône du roi liche', waves: 20, diff: 13, unlock: ['skeleton', 'rat', 'ghoul', 'bat', 'knight', 'wraith', 'shaman', 'necro'], reward: 220, boss: true, bossKind: 'lich',
+    story: 'Au cœur du cimetière, le roi liche se lève de son trône. Aucune vague ne sera la dernière tant qu’il vivra.' },
 ];
+const K_OK = k => !!TCFG.KINDS[k];
 const INFINITE = { id: 0, name: 'Abysse sans fin', infinite: true, diff: 1.0 };
 
 /* ---------- Partie ---------- */
@@ -193,7 +198,7 @@ class TDGame {
       else q.push({ k, gap: 1 });
     }
     const last = !L.infinite && w === L.waves;
-    if (L.infinite ? w % 5 === 0 : (last && L.boss)) q.splice(Math.floor(q.length / 2), 0, { k: (L.infinite && w % 10 === 5) ? 'warlord' : 'boss', gap: 1.4 });
+    if (L.infinite ? w % 5 === 0 : (last && L.boss)) q.splice(Math.floor(q.length / 2), 0, { k: (L.infinite && w % 10 === 5) ? 'warlord' : ((L.bossKind && K_OK(L.bossKind)) ? L.bossKind : 'boss'), gap: 1.4 });
     if (!L.infinite && L.miniboss && last) q.splice(Math.floor(q.length / 2), 0, { k: 'warlord', gap: 1.2 });
     this.spawnQ = q;
     this.spawnGapBase = Math.max(0.55, 1.2 - 0.02 * w);
