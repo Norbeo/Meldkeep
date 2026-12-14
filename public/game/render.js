@@ -86,20 +86,24 @@ const tierRect = i => ({ x: 32 + i * 59, y: 540, w: 54, h: 22 });
 
 const SL = () => storyMode === 'merge' ? MLEVELS : LEVELS;
 const SP = () => storyMode === 'merge' ? save.mprog : save.prog;
-let MAPDATA = { map: buildMap(SPIRAL_PATH), painted: false }, flipCache = {};
-/* Entrée des monstres : la carte est miroir (1 = gauche/droite) selon le niveau */
-const LFLIP = { 1: 0, 2: 1, 3: 1, 4: 0, 5: 1, 6: 0, 7: 0, 8: 1 };
-function mapFor(fl) {
-  if (!fl || !MAPDATA.raw) return MAPDATA.map;
-  if (flipCache[fl]) return flipCache[fl];
-  const j = MAPDATA.raw, tx = q => [fl & 1 ? 360 - q[0] : q[0], fl & 2 ? 640 - q[1] : q[1]];
-  return flipCache[fl] = buildMap(j.path.map(tx), { roadHalf: j.roadHalf, slotPos: j.slots.map(tx) });
+let MAPDATA = { map: buildMap(SPIRAL_PATH), painted: false }, flipCache = {}, mapDone = false, fontsDone = false;
+/* Cartes et entrées : chaque niveau a sa carte [numéro, miroir gauche/droite] */
+const LMAP = { 1: [0, 0], 2: [1, 0], 3: [0, 1], 4: [1, 1], 5: [1, 0], 6: [0, 1], 7: [0, 0], 8: [1, 1] };
+function mapFor(mi, fl) {
+  const raw = (MAPS[mi] && MAPS[mi].raw) || MAPS[0].raw;
+  if (!raw) return MAPDATA.map;
+  const key = mi + ':' + fl; if (flipCache[key]) return flipCache[key];
+  const tx = q => [fl ? 360 - q[0] : q[0], q[1]];
+  return flipCache[key] = buildMap(raw.path.map(tx), { roadHalf: raw.roadHalf, slotPos: raw.slots.map(tx) });
 }
+
+const MAPS = [{ img: 'map1.jpg', json: 'assets/map1.json' }, { img: 'map2.jpg', json: 'assets/map2.json' }];
 function loadMapFile() {
   try {
-    fetch('assets/map1.json').then(r => r.ok ? r.json() : null).then(j => {
-      if (!j || !j.path) return;
-      MAPDATA = { map: buildMap(j.path, { roadHalf: j.roadHalf, slotPos: j.slots }), painted: true, raw: j }; flipCache = {};
+    Promise.all(MAPS.map(m => fetch(m.json).then(r => r.ok ? r.json() : null).catch(() => null))).then(js => {
+      js.forEach((j, i) => { if (j && j.path) MAPS[i].raw = j; });
+      const j = MAPS[0].raw;
+      if (j) { MAPDATA = { map: buildMap(j.path, { roadHalf: j.roadHalf, slotPos: j.slots }), painted: true, raw: j }; flipCache = {}; }
     }).catch(() => {}).then(() => { mapDone = true; });
   } catch (e) { mapDone = true; }
 }
@@ -119,8 +123,8 @@ function startMerge(L) { if (artPending > 0) { toast('Chargement des illustratio
 function newGame(level) { if (artPending > 0) { toast('Chargement des illustrations…'); return; }
   paused = false;
   if (!level || level.infinite) selTier = 0;
-  const fl = MAPDATA.raw ? ((!level || level.infinite) ? Math.floor(Math.random() * 2) : (LFLIP[level.id] || 0)) : 0;
-  game = new TDGame({ level: level || INFINITE, map: mapFor(fl) }); game.flip = fl; M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
+  const ml = MAPS[0].raw ? ((!level || level.infinite) ? [Math.floor(Math.random() * MAPS.length), Math.floor(Math.random() * 2)] : (LMAP[level.id] || [0, 0])) : [0, 0];
+  game = new TDGame({ level: level || INFINITE, map: mapFor(ml[0], ml[1]) }); game.mapIdx = ml[0]; game.flip = ml[1]; M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
   settled = false; drag = null; ad = null; sel = null; banner = null; scene = 'game'; speed = 1;
   track('run_start', { level: game.level.id, runs: save.runs, vip: save.vip });
 }
@@ -187,7 +191,7 @@ function finishAd() { const k = ad.kind; ad = null; grantAd(k); }
 
 /* ---------- Illustrations peintes (facultatives : le jeu garde un décor de secours) ---------- */
 const art = {};
-let artPending = 0, artTotal = 0, mapDone = false, fontsDone = false, loadT = 0;
+let artPending = 0, artTotal = 0, loadT = 0;
 function loadArt(name, tries) {
   tries = tries || 0; if (!tries) { artPending++; artTotal++; }
   const im = new Image();
@@ -195,7 +199,7 @@ function loadArt(name, tries) {
   im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
   im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
 }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -355,9 +359,10 @@ function drawPathArrows() {
 }
 function drawDecor() {
   const m = game.map;
-  if (art['map1.jpg'] && MAPDATA.painted) {
-    const fl = game.flip || 0; ctx.save(); if (fl) { ctx.translate(fl & 1 ? W : 0, fl & 2 ? H : 0); ctx.scale(fl & 1 ? -1 : 1, fl & 2 ? -1 : 1); }
-    coverImage(art['map1.jpg'], 0, 0, W, H); ctx.restore(); drawPathArrows(); return;
+  const mimg = art[(MAPS[game.mapIdx || 0] || MAPS[0]).img] || art['map1.jpg'];
+  if (mimg && MAPDATA.painted) {
+    const fl = game.flip || 0; ctx.save(); if (fl) { ctx.translate(W, 0); ctx.scale(-1, 1); }
+    coverImage(mimg, 0, 0, W, H); ctx.restore(); drawPathArrows(); return;
   }
   if (art['battle.jpg']) { coverImage(art['battle.jpg'], 0, 0, W, H); ctx.fillStyle = 'rgba(8,6,12,0.55)'; ctx.fillRect(0, 0, W, H); }
   else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#10161a'); g.addColorStop(1, '#0a1014'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
@@ -480,23 +485,16 @@ function drawEnemies() {
   const list = game.enemies.filter(e => e.d > 0).map(e => ({ e, p: game.pos(e) })).sort((a, b) => a.p.y - b.p.y);
   for (const { e, p } of list) {
     const K = TCFG.KINDS[e.kind], size = K.size * (e.big > 1 ? 1.25 : 1), im = tinted(K.sprite + '.png', K.tint);
-    // 2.5D : cycle de marche calé sur la distance parcourue (les pas suivent la vitesse), demi-tour progressif,
-    // échelle selon la profondeur (plus grand en bas de l'écran), écrasement/étirement à chaque pas.
-    const persp = 0.86 + 0.28 * (p.y / H), sz = size * persp;
-    const ph = (e.d || 0) * (K.fly ? 0.05 : 0.2) + e.id * 1.7, stp = Math.sin(ph), hop = K.fly ? Math.sin(t * 7 + e.id) * 3 : (ANIM[K.sprite] && art[ANIM[K.sprite].img] ? 0 : Math.abs(stp) * 2.6 * persp);
-    const lift = K.fly ? 14 : 0;
+    // Vraie animation image par image (cf. ANIM) ; échelle selon la profondeur (plus grand en bas de l'écran).
+    const persp = 0.86 + 0.28 * (p.y / H), sz = size * persp, lift = K.fly ? 14 : 0;
     const dirx = e.fly || K.fly ? Math.cos(Math.atan2(game.map.end[1] - game.map.start[1], game.map.end[0] - game.map.start[0])) : Math.cos(game.map.at(e.d).ang);
     const want = dirx < -0.05 ? -1 : 1;
     if (e._f === undefined) e._f = want;
     const dtf = Math.min(0.1, (performance.now() - (e._tf || performance.now())) / 1000); e._tf = performance.now();
     e._f += (want - e._f) * Math.min(1, dtf * 9);
     const fx0 = Math.abs(e._f) < 0.15 ? 0.15 * Math.sign(e._f || 1) : e._f;
-    const squash = K.fly ? 1 : 1 + Math.cos(ph * 2) * 0.05;
-    ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, sz * (0.28 - hop * 0.01), sz * 0.1, 0, 0, 6.2832); ctx.globalAlpha = 0.38 - hop * 0.02; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
-    ctx.save(); ctx.translate(p.x, p.y - lift - hop);
-    const real = ANIM[K.sprite] && art[ANIM[K.sprite].img];
-    ctx.rotate(real ? 0 : stp * (K.fly ? 0.05 : 0.07));
-    ctx.scale(fx0 * (real ? 1 : 2 - squash), real ? 1 : squash);
+    ctx.beginPath(); ctx.ellipse(p.x, p.y + 2, sz * 0.28, sz * 0.1, 0, 0, 6.2832); ctx.globalAlpha = 0.38; ctx.fillStyle = '#000'; ctx.fill(); ctx.globalAlpha = 1;
+    ctx.save(); ctx.translate(p.x, p.y - lift); ctx.scale(fx0, 1);
     if (im) {
       ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 5;
       const A = ANIM[K.sprite] && art[ANIM[K.sprite].img];
@@ -511,7 +509,7 @@ function drawEnemies() {
     }
     ctx.restore();
     if (e.hp < e.maxhp) {
-      const bw = e.boss ? 54 : 28, by = p.y - sz - lift - hop - 6;
+      const bw = e.boss ? 54 : 28, by = p.y - sz - lift - 6;
       ctx.fillStyle = '#000a'; ctx.fillRect(p.x - bw / 2, by, bw, 4);
       ctx.fillStyle = e.boss ? '#d9534f' : (K.armor ? '#8fb3d9' : '#7fc97f'); ctx.fillRect(p.x - bw / 2, by, bw * Math.max(0, e.hp / e.maxhp), 4);
     }
@@ -791,27 +789,7 @@ function drawMenu() {
 /* ---------- Carte de l'histoire ---------- */
 const TIPS = { rat: 'Le lancier les perce par dizaines.', ghoul: 'Lente mais très résistante.', bat: 'Elle vole droit vers la porte : les archers la visent bien.', knight: 'Armure : les flèches rebondissent, les mages la brisent.', wraith: 'Insensible aux armes : la magie la touche.', shaman: 'Il soigne ses alliés : tue-le en premier !', necro: 'Il invoque des squelettes en continu.', boss: 'Un dragon ! Garde ton sort de feu pour lui.' };
 
-/* ---------- Médaillons de niveau (portrait peint du monstre + cadre métal) ---------- */
-const MERGE_KIND = { 1: 'rat', 2: 'skeleton', 3: 'wraith', 4: 'boss', 5: 'ghoul', 6: 'bat', 7: 'knight', 8: 'boss' };
-function kindOf(l) {
-  if (storyMode === 'merge') return MERGE_KIND[l.id] || 'skeleton';
-  return l.boss ? 'boss' : l.unlock[l.unlock.length - 1];
-}
-function portrait(kind, x, y, r, dark) {
-  const K = TCFG.KINDS[kind] || TCFG.KINDS.skeleton, a = ANIM[K.sprite], A = a && art[a.img], im = A || art[K.sprite + '.png'];
-  if (!im) return;
-  const fw = A ? im.width / a.n : im.width, sx = A && kind === 'boss' ? fw * 2 : 0, d = r * 2, k = d * 1.12 / Math.max(fw * 0.85, im.height * 0.95);
-  const dw = fw * k, dh = im.height * k;
-  ctx.drawImage(im, sx, 0, fw, im.height, x - dw / 2, y - dh / 2 + r * (kind === 'boss' ? 0.2 : 0.06), dw, dh);
-}
-function padlock(x, y, s) {
-  ctx.save(); ctx.translate(x, y); ctx.lineWidth = s * 0.28; ctx.strokeStyle = '#b9b2c4'; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.arc(0, -s * 0.2, s * 0.42, Math.PI, 0); ctx.stroke();
-  const g = ctx.createLinearGradient(0, 0, 0, s); g.addColorStop(0, '#d9b45a'); g.addColorStop(1, '#8a6420');
-  rr(-s * 0.62, -s * 0.18, s * 1.24, s * 0.95, s * 0.16); ctx.fillStyle = g; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#3a2810'; ctx.stroke();
-  ctx.beginPath(); ctx.arc(0, s * 0.22, s * 0.12, 0, 6.2832); ctx.fillStyle = '#2a1a08'; ctx.fill(); ctx.fillRect(-s * 0.04, s * 0.22, s * 0.08, s * 0.26);
-  ctx.restore();
-}
+/* ---------- Médaillons de niveau (cadre métal peint + numéro) ---------- */
 function medal(x, y, r, open, st, on, pulse, kind, num, boss) {
   const im = art[!open ? 'lv_lock.png' : (st ? 'lv_bronze.png' : 'lv_gold.png')];
   if (!im) { ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fillStyle = '#3b3320'; ctx.fill(); text(String(num), x, y + 1, 18, '#f3e6c8', 'center', '800'); return; }
@@ -1000,9 +978,15 @@ function drawEnemies() {
   for (const e of game.enemies) {
     if (e.y < 0) continue;
     const x = e.col * CW + CW / 2, K0 = CFG.KINDS[e.kind], im = art[e.kind + '.png'];
-    const y = LANE_Y + e.y * K + (im ? Math.sin(t * 5 + e.id) * 1.2 : 0);
+    const y = LANE_Y + e.y * K, an = ANIM[e.kind], A = an && art[an.img];
     const size = e.boss ? 54 : 30;
-    if (im) {
+    if (A) {            // vraie animation : image de la marche choisie selon la distance parcourue
+      const h = (ENEMY_H[e.kind] || 46) * 1.15, fw = A.width / an.n, fi = Math.floor((e.y * K / an.step + e.id) % an.n + an.n) % an.n, w = fw * h / A.height;
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6;
+      ctx.drawImage(A, fi * fw, 0, fw, A.height, x - w / 2, y - h * 0.62, w, h);
+      if (e.flash > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(A, fi * fw, 0, fw, A.height, x - w / 2, y - h * 0.62, w, h); }
+      ctx.restore();
+    } else if (im) {
       const h = ENEMY_H[e.kind] || 46;
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 6;
       drawSprite(im, x, y, h);
@@ -1010,7 +994,7 @@ function drawEnemies() {
       ctx.restore();
     } else { if (e.flash > 0) ctx.globalAlpha = 0.6; emoji(K0.glyph, x, y, size); ctx.globalAlpha = 1; }
     if (e.hp < e.maxhp) {
-      const bw = e.boss ? 54 : 32, by = y - (im ? (ENEMY_H[e.kind] || 46) / 2 : size / 2) - 5;
+      const bw = e.boss ? 54 : 32, by = y - (A || im ? (ENEMY_H[e.kind] || 46) / 2 : size / 2) - 5;
       ctx.fillStyle = '#000a'; ctx.fillRect(x - bw / 2, by, bw, 4);
       ctx.fillStyle = e.boss ? '#d9534f' : '#7fc97f'; ctx.fillRect(x - bw / 2, by, bw * Math.max(0, e.hp / e.maxhp), 4);
     }
