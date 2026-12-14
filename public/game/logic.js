@@ -13,7 +13,7 @@ const CFG = {
   TYPES: {
     archer: { name: 'Archer',  glyph: '🏹', color: '#6fbf73', dmg: 6,  cd: 0.55, weight: 4 },
     mage:   { name: 'Mage',    glyph: '🔮', color: '#a874e0', dmg: 5,  cd: 1.0,  weight: 3, splash: 85 },
-    lance:  { name: 'Lancier', glyph: '🗡️', color: '#aeb8c6', dmg: 13, cd: 1.3,  weight: 3, pierce: 2 },
+    lance:  { name: 'Lancier', glyph: '🗡️', color: '#3fc7b5', dmg: 13, cd: 1.3,  weight: 3, pierce: 2 },
     pyro:   { name: 'Pyromancienne', glyph: '🔥', color: '#ef5a2a', dmg: 10, cd: 0.95, weight: 0.5, splash: 60, burn: 3, rare: true },
     cryo:   { name: 'Cryomancien',   glyph: '❄️', color: '#5bbcf0', dmg: 8, cd: 0.9, weight: 0.5, chill: 2.2, rare: true },
     paladin: { name: 'Paladin radieux', glyph: '⚜️', color: '#ffc928', dmg: 11, cd: 1.0, weight: 0.5, splash: 45, holy: true, rare: true },

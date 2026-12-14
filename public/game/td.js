@@ -16,7 +16,7 @@ const TCFG = {
   TYPES: {
     archer: { name: 'Archer',  color: '#6fbf73', dmg: 7,  cd: 0.6,  range: 118, weight: 4 },
     mage:   { name: 'Mage',    color: '#a874e0', dmg: 6,  cd: 1.1,  range: 98,  weight: 3, splash: 40 },
-    lance:  { name: 'Lancier', color: '#aeb8c6', dmg: 15, cd: 1.25, range: 78,  weight: 3, pierce: 2 },
+    lance:  { name: 'Lancier', color: '#3fc7b5', dmg: 15, cd: 1.25, range: 78,  weight: 3, pierce: 2 },
     pyro:   { name: 'Pyromancienne', color: '#ef5a2a', dmg: 11, cd: 0.9, range: 104, weight: 0.5, splash: 30, burn: 3, rare: true },
     cryo:   { name: 'Cryomancien',   color: '#5bbcf0', dmg: 10, cd: 0.85,  range: 106, weight: 0.5, chill: 2.2, rare: true },
     paladin: { name: 'Paladin radieux', color: '#ffc928', dmg: 14, cd: 1.0, range: 92, weight: 0.5, splash: 24, holy: true, rare: true },
