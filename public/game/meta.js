@@ -27,7 +27,7 @@ const UPGRADES = [
     desc: l => '+' + 3 * l + ' % de fusion bonus',
     apply: (g, l) => { g.mods.luck += 0.03 * l; } },
   { id: 'champ', name: 'Champion de départ', icon: '🛡️', max: 3, base: 150, grow: 2.6,
-    desc: l => 'Commence avec un champion de niveau ' + (l + 1),
+    desc: l => 'Départ avec un champion niv. ' + (l + 1),
     apply: (g, l) => { g.addUnit(g.randomType(), l + 1); } },
 ];
 const upCost = (u, lvl) => Math.round(u.base * Math.pow(u.grow, lvl));   // coût pour passer de lvl à lvl+1
