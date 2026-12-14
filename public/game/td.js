@@ -16,9 +16,10 @@ const TCFG = {
   TYPES: {
     archer: { name: 'Archer',  color: '#6fbf73', dmg: 7,  cd: 0.6,  range: 118, weight: 4 },
     mage:   { name: 'Mage',    color: '#a874e0', dmg: 6,  cd: 1.1,  range: 98,  weight: 3, splash: 40 },
-    lance:  { name: 'Lancier', color: '#e0a94f', dmg: 15, cd: 1.25, range: 78,  weight: 3, pierce: 2 },
+    lance:  { name: 'Lancier', color: '#aeb8c6', dmg: 15, cd: 1.25, range: 78,  weight: 3, pierce: 2 },
     pyro:   { name: 'Pyromancienne', color: '#ef5a2a', dmg: 11, cd: 0.9, range: 104, weight: 0.5, splash: 30, burn: 3, rare: true },
     cryo:   { name: 'Cryomancien',   color: '#5bbcf0', dmg: 10, cd: 0.85,  range: 106, weight: 0.5, chill: 2.2, rare: true },
+    paladin: { name: 'Paladin radieux', color: '#ffc928', dmg: 14, cd: 1.0, range: 92, weight: 0.5, splash: 24, holy: true, rare: true },
   },
   /* hp = multiplicateur de PV · spd = multiplicateur de vitesse · armor : plate | ghost · fly : vole en ligne droite */
   KINDS: {
@@ -31,10 +32,11 @@ const TCFG = {
     shaman:   { name: 'Chaman',        sprite: 'shaman',   hp: 1.5,  spd: 0.8,  gold: 2.4, size: 54, heals: true },
     necro:    { name: 'Nécromancien',  sprite: 'necro',    hp: 2.8,  spd: 0.62, gold: 3.2, size: 58, summons: true },
     boss:     { name: 'Dragon d’os',   sprite: 'boss',     hp: 20,   spd: 0.38, gold: 12,  size: 92, boss: true },
+    warlord:  { name: 'Seigneur de guerre', sprite: 'warlord', hp: 9, spd: 0.5, gold: 7, size: 80, boss: true },
   },
 };
 /* Efficacité par type de dégâts : [archer, mage, lance] */
-const VS = { plate: { archer: 0.5, mage: 1.4, lance: 0.6, pyro: 1.1, cryo: 1 }, ghost: { archer: 0.6, mage: 1.4, lance: 0.6, pyro: 1.2, cryo: 1.2 }, fly: { archer: 1.4, mage: 1, lance: 0, pyro: 1, cryo: 1 } };
+const VS = { plate: { archer: 0.5, mage: 1.4, lance: 0.6, pyro: 1.1, cryo: 1, paladin: 1 }, ghost: { archer: 0.6, mage: 1.4, lance: 0.6, pyro: 1.2, cryo: 1.2, paladin: 1.6 }, fly: { archer: 1.4, mage: 1, lance: 0, pyro: 1, cryo: 1, paladin: 0.6 } };
 
 function mulberry32(a) {
   return function () {
@@ -100,7 +102,7 @@ const BONUSES = [
   { id: 'range', name: 'Œil de faucon',     desc: '+12 % de portée pour tous les défenseurs', ok: g => g.mods.range < 1.4, apply: g => { g.mods.range *= 1.12; } },
   { id: 'luck', name: 'Fusion chanceuse',   desc: '+12 % de chance de gagner un niveau en plus à la fusion', ok: g => g.mods.luck < 0.6, apply: g => { g.mods.luck += 0.12; } },
   { id: 'gold', name: 'Pillage',            desc: '+25 % d’or sur chaque ennemi', ok: () => true, apply: g => { g.mods.gold *= 1.25; } },
-  { id: 'heal', name: 'Porte renforcée',    desc: 'La porte gagne +4 PV max et se répare de 4', ok: () => true, apply: g => { g.wallMax += 4; g.wall = Math.min(g.wallMax, g.wall + 4); } },
+  { id: 'heal', name: 'Porte renforcée',    desc: 'La porte gagne +4 PV max et se répare de 4', ok: () => true, apply: g => { g.wallMax += 4; g.wall = Math.min(g.wallMax, g.wall + 4); if (g.map && g.map.end) g.fx.push({ k: 'spr', img: 'fxs_heal.png', x: g.map.end[0], y: g.map.end[1] - 10, t: 0, life: 1.0, size: 70, rise: 10 }); } },
   { id: 'slow', name: 'Rune de givre',      desc: 'Les ennemis avancent 10 % plus lentement', ok: g => g.mods.slow < 0.4, apply: g => { g.mods.slow += 0.1; } },
   { id: 'disc', name: 'Pacte de l’ombre',   desc: 'Les invocations coûtent 8 % de moins', ok: g => g.mods.disc < 0.4, apply: g => { g.mods.disc += 0.08; } },
   { id: 'spell', name: 'Foudre des anciens', desc: 'Le sort de feu se recharge 25 % plus vite', ok: g => g.mods.spell < 0.6, apply: g => { g.mods.spell += 0.25; g.spellT = Math.min(g.spellT, g.spellMax() * 0.5); } },
@@ -191,8 +193,8 @@ class TDGame {
       else q.push({ k, gap: 1 });
     }
     const last = !L.infinite && w === L.waves;
-    if (L.infinite ? w % 5 === 0 : (last && L.boss)) q.splice(Math.floor(q.length / 2), 0, { k: 'boss', gap: 1.4 });
-    if (!L.infinite && L.miniboss && last) q.splice(Math.floor(q.length / 2), 0, { k: 'knight', gap: 1.2, big: 2.2 });
+    if (L.infinite ? w % 5 === 0 : (last && L.boss)) q.splice(Math.floor(q.length / 2), 0, { k: (L.infinite && w % 10 === 5) ? 'warlord' : 'boss', gap: 1.4 });
+    if (!L.infinite && L.miniboss && last) q.splice(Math.floor(q.length / 2), 0, { k: 'warlord', gap: 1.2 });
     this.spawnQ = q;
     this.spawnGapBase = Math.max(0.55, 1.2 - 0.02 * w);
     this.spawnT = 2.2;
@@ -280,6 +282,7 @@ class TDGame {
       if (this.rng() < this.mods.luck && nl < TCFG.MAX_LVL) nl++;
       b.lvl = nl; b.cd = 0.3; b.kick = 0.25; this.merges++;
       this.fx.push({ k: 'merge', slot: j, t: 0, life: 0.5 });
+      { const sp = this.map.slots[j]; if (sp) this.fx.push({ k: 'spr', img: 'fxs_holy.png', x: sp.x, y: sp.y - 4, t: 0, life: 0.55, size: 58, rise: 0, add: true }); }
       this.events.push({ t: 'merge', lvl: nl });
       return 'merge';
     }
@@ -325,7 +328,10 @@ class TDGame {
     for (const [e, dm] of hits) {
       e.hp -= dm * this.mult(u.type, e); e.flash = 0.08;
       if (T.burn) { e.burn = T.burn; e.burnD = d * 0.32 * (1 + 0.1 * u.lvl); }
-      if (T.chill) { e.chill = T.chill + 0.12 * u.lvl; if (!e.boss && this.rng() < 0.08 + 0.025 * u.lvl) e.freeze = 0.7; }
+      if (T.chill) { e.chill = T.chill + 0.12 * u.lvl; if (!e.boss && this.rng() < 0.08 + 0.025 * u.lvl) { e.freeze = 0.7; const pe = this.pos(e); this.fx.push({ k: 'spr', img: 'fxs_ice.png', x: pe.x, y: pe.y - 4, t: 0, life: 0.5, size: 40, rise: 0 }); } }
+      if (T.holy) { const pe = this.pos(e); this.fx.push({ k: 'spr', img: 'fxs_holy.png', x: pe.x, y: pe.y - 6, t: 0, life: 0.4, size: 36, rise: 0, add: true }); }
+      if (u.type === 'lance' && e === first) { const pe = this.pos(e); this.fx.push({ k: 'spr', img: 'fxs_hit.png', x: pe.x, y: pe.y - 6, t: 0, life: 0.3, size: 30, rise: 0, add: true }); }
+      if (u.type === 'mage' && e === first) { const pe = this.pos(e); this.fx.push({ k: 'spr', img: 'fxs_magic.png', x: pe.x, y: pe.y - 6, t: 0, life: 0.45, size: 34, rise: 0 }); }
     }
     u.kick = 0.12; u.ang = Math.atan2(fp.y - s.y, fp.x - s.x);
     this.fx.push({ k: 'shot', slot: si, tx: fp.x, ty: fp.y, t: 0, life: 0.3, type: u.type, lvl: u.lvl });
@@ -379,7 +385,7 @@ class TDGame {
           e.hT = 0; const p = this.pos(e);
           for (const o of this.enemies) if (o !== e && o.hp > 0 && o.hp < o.maxhp) {
             const q = this.pos(o);
-            if (Math.hypot(q.x - p.x, q.y - p.y) < 62) { o.hp = Math.min(o.maxhp, o.hp + o.maxhp * 0.1); this.fx.push({ k: 'heal', x: q.x, y: q.y, t: 0, life: 0.5 }); }
+            if (Math.hypot(q.x - p.x, q.y - p.y) < 62) { o.hp = Math.min(o.maxhp, o.hp + o.maxhp * 0.1); this.fx.push({ k: 'heal', x: q.x, y: q.y, t: 0, life: 0.5 }); this.fx.push({ k: 'spr', img: 'fxs_heal.png', x: q.x, y: q.y - 8, t: 0, life: 0.6, size: 26, rise: 8 }); }
           }
         }
       }
@@ -400,6 +406,7 @@ class TDGame {
       if (e.hp <= 0) {
         this.gold += this.killReward(e); this.kills++;
         this.fx.push({ k: 'pop', x: p.x, y: p.y, t: 0, life: 0.35 });
+        this.fx.push({ k: 'spr', img: 'fxs_gold.png', x: p.x, y: p.y - 6, t: 0, life: 0.7, size: e.boss ? 54 : 30, rise: 16 });
         this.events.push({ t: 'kill', boss: e.boss });
       } else if (e.d >= limit) {
         this.wall -= e.dmg; this.leakT = 0.35; this.events.push({ t: 'leak' });

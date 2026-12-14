@@ -13,15 +13,17 @@ const CFG = {
   TYPES: {
     archer: { name: 'Archer',  glyph: '🏹', color: '#6fbf73', dmg: 6,  cd: 0.55, weight: 4 },
     mage:   { name: 'Mage',    glyph: '🔮', color: '#a874e0', dmg: 5,  cd: 1.0,  weight: 3, splash: 85 },
-    lance:  { name: 'Lancier', glyph: '🗡️', color: '#e0a94f', dmg: 13, cd: 1.3,  weight: 3, pierce: 2 },
+    lance:  { name: 'Lancier', glyph: '🗡️', color: '#aeb8c6', dmg: 13, cd: 1.3,  weight: 3, pierce: 2 },
     pyro:   { name: 'Pyromancienne', glyph: '🔥', color: '#ef5a2a', dmg: 10, cd: 0.95, weight: 0.5, splash: 60, burn: 3, rare: true },
     cryo:   { name: 'Cryomancien',   glyph: '❄️', color: '#5bbcf0', dmg: 8, cd: 0.9, weight: 0.5, chill: 2.2, rare: true },
+    paladin: { name: 'Paladin radieux', glyph: '⚜️', color: '#ffc928', dmg: 11, cd: 1.0, weight: 0.5, splash: 45, holy: true, rare: true },
   },
   KINDS: {
     skeleton: { glyph: '💀', hp: 1,   spd: 1,   gold: 1 },
     ghoul:    { glyph: '🧟', hp: 2.4, spd: 0.7, gold: 2 },
     wraith:   { glyph: '👻', hp: 0.7, spd: 1.7, gold: 1.5 },
     boss:     { glyph: '🐉', hp: 16,  spd: 0.5, gold: 10, boss: true },
+    warlord:  { glyph: '⚔️', hp: 8,   spd: 0.5, gold: 7,  boss: true },
   },
 };
 
@@ -95,7 +97,7 @@ class Game {
     const n = 6 + Math.floor(w * 1.5);
     const q = [];
     for (let i = 0; i < n; i++) q.push(this.pickKind(w));
-    if (w % 5 === 0) q.splice(Math.floor(n / 2), 0, 'boss');
+    if (w % 5 === 0) q.splice(Math.floor(n / 2), 0, w % 10 === 5 ? 'warlord' : 'boss');
     this.spawnQ = q;
     this.spawnGap = Math.max(0.5, 1.15 - 0.025 * w);
     this.spawnT = 1.0;

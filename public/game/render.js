@@ -89,7 +89,7 @@ const SL = () => storyMode === 'merge' ? MLEVELS : LEVELS;
 const SP = () => storyMode === 'merge' ? save.mprog : save.prog;
 let MAPDATA = { map: buildMap(SPIRAL_PATH), painted: false }, flipCache = {}, mapDone = false, fontsDone = false;
 /* Cartes et entrées : chaque niveau a sa carte [numéro, miroir gauche/droite] */
-const LMAP = { 1: [0, 0], 2: [1, 0], 3: [2, 0], 4: [0, 1], 5: [1, 1], 6: [2, 1], 7: [0, 0], 8: [1, 0] };
+const LMAP = { 1: [0, 0], 2: [1, 0], 3: [2, 0], 4: [3, 0], 5: [4, 0], 6: [5, 0], 7: [2, 1], 8: [5, 1] };
 function mapFor(mi, fl) {
   const raw = (MAPS[mi] && MAPS[mi].raw) || MAPS[0].raw;
   if (!raw) return MAPDATA.map;
@@ -98,7 +98,7 @@ function mapFor(mi, fl) {
   return flipCache[key] = buildMap(raw.path.map(tx), { roadHalf: raw.roadHalf, slotPos: raw.slots.map(tx) });
 }
 
-const MAPS = [{ img: 'map1.jpg', json: 'assets/map1.json' }, { img: 'map2.jpg', json: 'assets/map2.json' }, { img: 'map3.jpg', json: 'assets/map3.json' }];
+const MAPS = [{ img: 'map1.jpg', json: 'assets/map1.json' }, { img: 'map2.jpg', json: 'assets/map2.json' }, { img: 'map3.jpg', json: 'assets/map3.json' }, { img: 'map4.jpg', json: 'assets/map4.json' }, { img: 'map5.jpg', json: 'assets/map5.json' }, { img: 'map6.jpg', json: 'assets/map6.json' }];
 function loadMapFile() {
   try {
     Promise.all(MAPS.map(m => fetch(m.json).then(r => r.ok ? r.json() : null).catch(() => null))).then(js => {
@@ -125,7 +125,7 @@ function newGame(level) { if (artPending > 0) { toast('Chargement des illustrati
   paused = false;
   if (!level || level.infinite) selTier = 0;
   const ml = MAPS[0].raw ? ((!level || level.infinite) ? [Math.floor(Math.random() * MAPS.length), Math.floor(Math.random() * 2)] : (LMAP[level.id] || [0, 0])) : [0, 0];
-  game = new TDGame({ level: level || INFINITE, map: mapFor(ml[0], ml[1]) }); game.mapIdx = ml[0]; game.flip = ml[1]; game.spdMul = Math.max(0.55, Math.min(1.05, game.map.total / 1600)); M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
+  game = new TDGame({ level: level || INFINITE, map: mapFor(ml[0], ml[1]) }); game.mapIdx = ml[0]; game.flip = ml[1]; game.spdMul = Math.max(0.45, Math.min(1.05, game.map.total / 1600)); M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
   settled = false; drag = null; ad = null; sel = null; banner = null; scene = 'game'; speed = 1;
   track('run_start', { level: game.level.id, runs: save.runs, vip: save.vip });
 }
@@ -200,7 +200,7 @@ function loadArt(name, tries) {
   im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
   im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
 }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -346,7 +346,7 @@ function drawPathArrows() {
     if (a <= 0.02) continue;
     const big = Math.round(d / gap + (t * 26 / gap)) % 3 === 0, im = art[big ? 'ar_glow.png' : 'ar_gold.png'];
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang + 1.5708);
-    if (im) { const w = big ? 24 : 21, h = w * im.height / im.width; ctx.globalAlpha = Math.min(1, a * 1.5); ctx.drawImage(im, -w / 2, -h / 2, w, h); }
+    if (im) { const w = 21, h = w * im.height / im.width; ctx.globalAlpha = Math.min(1, a * 1.5) * (big ? 0.55 : 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); }
     else { ctx.rotate(-1.5708); ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(3, 0); ctx.lineTo(-4, 6); ctx.strokeStyle = 'rgba(255,214,120,' + a + ')'; ctx.lineWidth = 2.8; ctx.stroke(); }
     ctx.restore();
   }
@@ -466,10 +466,10 @@ function drawSlots() {
     const pair = u && !drag && game.units.some((o, j) => j !== i && game.canMerge(u, o));
     const target = dragU && over === i && i !== drag.i;
     if (S1) {
-      socleAt(S1, s.x, s.y, 58, 1);
-      if (pair && S2) socleAt(S2, s.x, s.y, 58, 0.35 + 0.65 * pulse);
+      socleAt(S1, s.x, s.y, 50, 1);
+      if (pair && S2) socleAt(S2, s.x, s.y, 50, 0.35 + 0.65 * pulse);
       if (target) {
-        if (game.canMerge(dragU, u) && S3) socleAt(S3, s.x, s.y, 62, 1);
+        if (game.canMerge(dragU, u) && S3) socleAt(S3, s.x, s.y, 54, 1);
         else { ctx.beginPath(); ctx.ellipse(s.x, s.y + 12, 29, 14, 0, 0, 6.2832); ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2.5; ctx.stroke(); }
       }
       return;
@@ -488,7 +488,7 @@ function drawUnits() {
 }
 
 /* ---------- Ennemis ---------- */
-const ANIM = { skeleton: { img: 'skel_walk.png', n: 6, step: 6 }, ghoul: { img: 'ghoul_walk.png', n: 6, step: 7 }, wraith: { img: 'wraith_walk.png', n: 6, step: 8 }, boss: { img: 'dragon_walk.png', n: 6, step: 10 }, rat: { img: 'rat_walk.png', n: 6, step: 5 }, knight: { img: 'knight_walk.png', n: 6, step: 8 }, bat: { img: 'bat_walk.png', n: 6, step: 5 }, shaman: { img: 'shaman_walk.png', n: 6, step: 7 }, necro: { img: 'necro_walk.png', n: 6, step: 8 } };
+const ANIM = { skeleton: { img: 'skel_walk.png', n: 6, step: 6 }, ghoul: { img: 'ghoul_walk.png', n: 6, step: 7 }, wraith: { img: 'wraith_walk.png', n: 6, step: 8 }, boss: { img: 'dragon_walk.png', n: 6, step: 10 }, warlord: { img: 'warlord_walk.png', n: 4, step: 10 }, rat: { img: 'rat_walk.png', n: 6, step: 5 }, knight: { img: 'knight_walk.png', n: 6, step: 8 }, bat: { img: 'bat_walk.png', n: 6, step: 5 }, shaman: { img: 'shaman_walk.png', n: 6, step: 7 }, necro: { img: 'necro_walk.png', n: 6, step: 8 } };
 function drawEnemies() {
   const t = performance.now() / 1000;
   const list = game.enemies.filter(e => e.d > 0).map(e => ({ e, p: game.pos(e) })).sort((a, b) => a.p.y - b.p.y);
@@ -536,6 +536,7 @@ function drawFx() {
   for (const f of game.fx) {
     if (f.t < 0) continue;
     const k = f.t / f.life;
+    if (f.k === 'spr') { const im = art[f.img]; if (im) { const sz = f.size * (0.65 + 0.5 * Math.min(1, k * 1.6)); ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k * k); if (f.add) ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(im, f.x - sz / 2, f.y - (f.rise || 0) * k - sz / 2, sz, sz * im.height / im.width); ctx.restore(); } continue; }
     if (f.k === 'shot') {
       const a = slotPos(f.slot), sx0 = a.x, sy0 = a.y - 22, tx = f.tx, ty = f.ty - 10;
       const hi = f.lvl >= 5, kind = fxKind(f.type);
@@ -1009,7 +1010,7 @@ function drawWall() {
 }
 
 /* ---------- Ennemis ---------- */
-const ENEMY_H = { skeleton: 46, ghoul: 46, wraith: 52, boss: 88 };
+const ENEMY_H = { skeleton: 46, ghoul: 46, wraith: 52, boss: 88, warlord: 80 };
 function drawEnemies() {
   const t = performance.now() / 1000;
   for (const e of game.enemies) {
@@ -1323,7 +1324,7 @@ function handleEvents() {
     if (save.set.sfx) AUDIO.event(e);
     if (e.t === 'leak' && save.set.vib) buzz(40);
     if (e.t === 'wave') {
-      const L = game.level, boss = game.spawnQ.some(q => q.k === 'boss');
+      const L = game.level, boss = game.spawnQ.some(q => q.k === 'boss' || q.k === 'warlord');
       banner = { s: (boss ? '⚠ ' : '') + (L.infinite ? 'Vague ' + game.wave : 'Vague ' + game.wave + '/' + L.waves), sub: boss ? 'Un boss approche !' : null, t: 2.2 };
       const fresh = [...new Set(game.spawnQ.map(q => q.k))].filter(k => !save.seen[k] && TIPS[k]);
       if (fresh.length) { const k = fresh[0]; save.seen[k] = 1; persist(); banner.s = '⚠ ' + TCFG.KINDS[k].name; banner.sub = TIPS[k]; banner.t = 3.6; }
