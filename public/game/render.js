@@ -111,7 +111,7 @@ function loadMapFile() {
   } catch (e) { mapDone = true; }
 }
 loadMapFile();
-try { Promise.all(['500', '600', '700', '800'].map(w => document.fonts.load(w + ' 20px Cinzel'))).catch(() => {}).then(() => { fontsDone = true; }); } catch (e) { fontsDone = true; }
+try { Promise.all(['500', '600', '700', '800'].map(w => document.fonts.load(w + ' 20px Grenze Gotisch'))).catch(() => {}).then(() => { fontsDone = true; }); } catch (e) { fontsDone = true; }
 
 let game = new TDGame({ map: MAPDATA.map });
 let scene = 'loading';        // 'loading' | 'menu' | 'story' | 'game' | 'ups' | 'shop' | 'settings'
@@ -220,7 +220,7 @@ const ICONS = { '🔥': 'ui_flame.png', '🪙': 'ui_coin.png', '🏰': 'ic_wall.
   '🎁': 'ic_gift.png', '📺': 'ic_tv.png', '💀': 'ic_skull.png', '👑': 'ic_crown.png', '🐉': 'ic_dragon.png', '🧰': 'ic_chest.png' };
 const ICON_RE = new RegExp('(' + Object.keys(ICONS).join('|') + ')', 'u');
 function text(s, x, y, size, color, align, weight) {
-  ctx.font = (weight || '600') + ' ' + size + 'px Cinzel, Georgia, serif';
+  ctx.font = (weight || '600') + ' ' + size + 'px Grenze Gotisch, Georgia, serif';
   ctx.fillStyle = color || '#e8dcc8'; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
   if (ICON_RE.test(s) && art['ui_flame.png'] && art['ui_coin.png']) {      // icônes peintes à la place des émojis
     const parts = s.split(ICON_RE).filter(p => p !== ''), ih = size * 1.25;
@@ -257,7 +257,7 @@ function nine(im, x, y, w, h, sc, dc, tint) {          // sc = bord source (px),
 }
 function iconText(icon, s, x, y, size, color, align) {
   const im = art[icon]; if (!im) return false;
-  ctx.font = '700 ' + size + 'px Cinzel, Georgia, serif'; const tw = ctx.measureText(s).width, ih = size + 6, iw = im.width * ih / im.height;
+  ctx.font = '700 ' + size + 'px Grenze Gotisch, Georgia, serif'; const tw = ctx.measureText(s).width, ih = size + 6, iw = im.width * ih / im.height;
   const left = align === 'right' ? x - tw - iw - 5 : x;
   ctx.drawImage(im, left, y - ih / 2, iw, ih); text(s, left + iw + 5, y, size, color, 'left', '700'); return true;
 }
@@ -680,13 +680,13 @@ function drawButtons() {
 /* ---------- Écrans superposés ---------- */
 function dim(a) { ctx.fillStyle = 'rgba(5,3,8,' + a + ')'; ctx.fillRect(0, 0, W, H); }
 function wrapLines(s, maxW, size) {
-  ctx.font = '500 ' + size + 'px Cinzel, Georgia, serif';
+  ctx.font = '500 ' + size + 'px Grenze Gotisch, Georgia, serif';
   const lines = []; let cur = '';
   for (const w of s.split(' ')) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
   lines.push(cur); return lines;
 }
 function wrap(s, x, y, maxW, size, lh, color, align, left) {
-  ctx.font = '500 ' + size + 'px Cinzel, Georgia, serif';
+  ctx.font = '500 ' + size + 'px Grenze Gotisch, Georgia, serif';
   const words = s.split(' '), lines = []; let cur = '';
   for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
   lines.push(cur);
@@ -808,7 +808,7 @@ function drawMenu() {
   } else text('Prochaine récompense quotidienne : demain', W / 2, R.daily.y + 24, 12, '#8a7f98', 'center', '500');
   const sect = (label, y) => {
     ctx.strokeStyle = 'rgba(201,161,90,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(W - 24, y); ctx.stroke();
-    ctx.font = '700 12px Cinzel, Georgia, serif'; const tw = ctx.measureText(label).width + 22;
+    ctx.font = '700 12px Grenze Gotisch, Georgia, serif'; const tw = ctx.measureText(label).width + 22;
     ctx.fillStyle = 'rgba(10,7,14,0.92)'; ctx.fillRect(W / 2 - tw / 2, y - 9, tw, 18); text(label, W / 2, y, 12, '#e6c36e', 'center', '700');
   };
   sect('MODE MERGE', 330);
@@ -838,7 +838,7 @@ function medal(x, y, r, open, st, on, pulse, kind, num, boss) {
   if (on) { ctx.save(); ctx.shadowColor = '#fff1b0'; ctx.shadowBlur = 16; ctx.drawImage(im, x - ww / 2, y - hh / 2, ww, hh); ctx.restore(); }
   ctx.drawImage(im, x - ww / 2, y - hh / 2, ww, hh);
   if (open) {
-    ctx.font = '800 ' + Math.round(r * 0.95) + 'px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 ' + Math.round(r * 0.95) + 'px Grenze Gotisch, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,5,12,0.9)'; ctx.lineJoin = 'round'; ctx.strokeText(String(num), x, y + 1);
     const g = ctx.createLinearGradient(0, y - r * 0.5, 0, y + r * 0.5); g.addColorStop(0, '#fff1b8'); g.addColorStop(1, '#d9a63a');
     ctx.fillStyle = g; ctx.fillText(String(num), x, y + 1);
@@ -1291,8 +1291,10 @@ return { start, drawScene, update, down, move, up, cancel() { drag = null; }, ge
 })();
 
 /* ---------- Boucle principale ---------- */
+let splashImg = null; try { if (window.__SPLASH) { splashImg = new Image(); splashImg.src = window.__SPLASH; } } catch (e) {}
 function drawLoading() {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120c1a'); g.addColorStop(1, '#07050a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  if (splashImg && splashImg.complete && splashImg.naturalWidth) { coverImage(splashImg, 0, 0, W, H); const sg = ctx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, 'rgba(7,5,10,0.55)'); sg.addColorStop(0.5, 'rgba(7,5,10,0.25)'); sg.addColorStop(1, 'rgba(7,5,10,0.8)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H); }
   const k = artTotal ? (artTotal - artPending) / artTotal : 0, shown = Math.min(1, Math.max(k * 0.92 + (mapDone ? 0.04 : 0) + (fontsDone ? 0.04 : 0), 0));
   ctx.save(); ctx.shadowColor = 'rgba(230,195,110,0.55)'; ctx.shadowBlur = 24; text('MELDKEEP', W / 2, 250, 44, '#e6c36e', 'center', '800'); ctx.restore();
   text('Fusionne · Défends · Survis', W / 2, 292, 13, '#f3e6c8', 'center', '600');
