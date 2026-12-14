@@ -106,8 +106,8 @@ function noteRare(list, TY) {
 }
 function toast(s) { toasts.push({ s, t: 2.4 }); if (toasts.length > 2) toasts.shift(); }
 const unlocked = id => id === 1 || (SP()[id - 1] || 0) > 0;
-function startMerge(L) { paused = false; if (!L) selTier = 0; CL.start(L); settled = false; ad = null; scene = 'classic'; track('run_start', { mode: 'merge', level: L ? L.id : 0, runs: save.runs, vip: save.vip }); }
-function newGame(level) {
+function startMerge(L) { if (artPending > 0) { toast('Chargement des illustrations…'); return; } paused = false; if (!L) selTier = 0; CL.start(L); settled = false; ad = null; scene = 'classic'; track('run_start', { mode: 'merge', level: L ? L.id : 0, runs: save.runs, vip: save.vip }); }
+function newGame(level) { if (artPending > 0) { toast('Chargement des illustrations…'); return; }
   paused = false;
   if (!level || level.infinite) selTier = 0;
   game = new TDGame({ level: level || INFINITE, map: MAPDATA.map }); M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
@@ -177,7 +177,14 @@ function finishAd() { const k = ad.kind; ad = null; grantAd(k); }
 
 /* ---------- Illustrations peintes (facultatives : le jeu garde un décor de secours) ---------- */
 const art = {};
-function loadArt(name) { const im = new Image(); im.onload = () => { art[name] = im; }; im.onerror = () => {}; im.src = 'assets/' + name; }
+let artPending = 0;
+function loadArt(name, tries) {
+  tries = tries || 0; if (!tries) artPending++;
+  const im = new Image();
+  im.onload = () => { art[name] = im; artPending--; };
+  im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
+  im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
+}
 ['menu.jpg', 'battle.jpg', 'map1.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(loadArt);
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
@@ -716,6 +723,7 @@ function drawMenu() {
   if (save.vip) text('👑 Pass Seigneur', 58, 22, 12, '#e6c36e', 'left', '700');
   text('MELDKEEP', W / 2, 128, 44, '#e6c36e', 'center', '800');
   text('Fusionne · Défends · Survis', W / 2, 170, 13, '#f3e6c8', 'center', '600');
+  if (artPending > 0) text('Chargement des illustrations…', W / 2, 622, 11, '#9a8fa8', 'center', '500');
   
   const total = LEVELS.reduce((s, l) => s + (save.prog[l.id] || 0), 0);
   const d = M.dailyStatus(save, localDay()), pulse = 0.5 + 0.5 * Math.sin(performance.now() / 300);
