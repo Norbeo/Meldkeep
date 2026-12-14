@@ -111,7 +111,7 @@ function loadMapFile() {
   } catch (e) { mapDone = true; }
 }
 loadMapFile();
-try { Promise.all(['500', '600', '700', '800'].map(w => document.fonts.load(w + ' 20px Grenze Gotisch'))).catch(() => {}).then(() => { fontsDone = true; }); } catch (e) { fontsDone = true; }
+try { Promise.all(['500', '600', '700', '800'].map(w => document.fonts.load(w + ' 20px Cinzel'), document.fonts.load(w + ' 20px "Grenze Gotisch"'))).catch(() => {}).then(() => { fontsDone = true; }); } catch (e) { fontsDone = true; }
 
 let game = new TDGame({ map: MAPDATA.map });
 let scene = 'loading';        // 'loading' | 'menu' | 'story' | 'game' | 'ups' | 'shop' | 'settings'
@@ -202,7 +202,7 @@ function loadArt(name, tries) {
   im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
   im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
 }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'map7.jpg', 'map8.jpg', 'map9.jpg', 'map10.jpg', 'zombie.png', 'zombie_walk.png', 'imp.png', 'imp_walk.png', 'dwolf.png', 'dwolf_walk.png', 'spider.png', 'spider_walk.png', 'gargoyle.png', 'gargoyle_walk.png', 'orc.png', 'orc_walk.png', 'cultist.png', 'cultist_walk.png', 'vampire.png', 'vampire_walk.png', 'armor.png', 'armor_walk.png', 'golem.png', 'golem_walk.png', 'lich.png', 'lich_walk.png', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'map7.jpg', 'map8.jpg', 'map9.jpg', 'map10.jpg', 'zombie.png', 'zombie_walk.png', 'imp.png', 'imp_walk.png', 'dwolf.png', 'dwolf_walk.png', 'spider.png', 'spider_walk.png', 'gargoyle.png', 'gargoyle_walk.png', 'orc.png', 'orc_walk.png', 'cultist.png', 'cultist_walk.png', 'vampire.png', 'vampire_walk.png', 'armor.png', 'armor_walk.png', 'golem.png', 'golem_walk.png', 'lich.png', 'lich_walk.png', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'logo.png', 'tt_aventure.png', 'tt_histoire.png', 'tt_invoquer.png', 'tt_ameliorations.png', 'tt_boutique.png', 'tt_retour.png', 'tt_jouer.png', 'tt_pause.png', 'tt_victoire.png', 'tt_defaite.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -220,7 +220,8 @@ const ICONS = { '🔥': 'ui_flame.png', '🪙': 'ui_coin.png', '🏰': 'ic_wall.
   '🎁': 'ic_gift.png', '📺': 'ic_tv.png', '💀': 'ic_skull.png', '👑': 'ic_crown.png', '🐉': 'ic_dragon.png', '🧰': 'ic_chest.png' };
 const ICON_RE = new RegExp('(' + Object.keys(ICONS).join('|') + ')', 'u');
 function text(s, x, y, size, color, align, weight) {
-  ctx.font = (weight || '600') + ' ' + size + 'px Grenze Gotisch, Georgia, serif';
+  const gothic = size >= 15 && !/[0-9]/.test(s) && (size >= 30 || s !== s.toUpperCase());   // gothique pour les titres ; lisible (Cinzel) pour le petit texte et les chiffres
+  ctx.font = (weight || '600') + ' ' + size + 'px ' + (gothic ? '"Grenze Gotisch", Cinzel' : 'Cinzel') + ', Georgia, serif';
   ctx.fillStyle = color || '#e8dcc8'; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
   if (ICON_RE.test(s) && art['ui_flame.png'] && art['ui_coin.png']) {      // icônes peintes à la place des émojis
     const parts = s.split(ICON_RE).filter(p => p !== ''), ih = size * 1.25;
@@ -257,7 +258,7 @@ function nine(im, x, y, w, h, sc, dc, tint) {          // sc = bord source (px),
 }
 function iconText(icon, s, x, y, size, color, align) {
   const im = art[icon]; if (!im) return false;
-  ctx.font = '700 ' + size + 'px Grenze Gotisch, Georgia, serif'; const tw = ctx.measureText(s).width, ih = size + 6, iw = im.width * ih / im.height;
+  ctx.font = '700 ' + size + 'px Cinzel, Georgia, serif'; const tw = ctx.measureText(s).width, ih = size + 6, iw = im.width * ih / im.height;
   const left = align === 'right' ? x - tw - iw - 5 : x;
   ctx.drawImage(im, left, y - ih / 2, iw, ih); text(s, left + iw + 5, y, size, color, 'left', '700'); return true;
 }
@@ -271,7 +272,14 @@ function plate(x, y, w, h, tint) {
   if (im) nine(im, x, y, w, h, 70, Math.min(h * 0.45, 26), tint);
   else { rr(x, y, w, h, 10); ctx.fillStyle = tint || '#241d2b'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#c9a15a'; ctx.stroke(); }
 }
-function header(title) { plate(8, 8, 190, 40, 'rgba(20,12,28,0.55)'); text(title, 103, 28.5, 18, '#f3e6c8', 'center', '700'); }
+const TTN = { 'Aventure': 'tt_aventure.png', 'Histoire': 'tt_histoire.png', 'Invoquer': 'tt_invoquer.png', 'Améliorations': 'tt_ameliorations.png', 'Boutique': 'tt_boutique.png', 'Retour': 'tt_retour.png', 'Jouer': 'tt_jouer.png', 'Pause': 'tt_pause.png', 'Victoire !': 'tt_victoire.png', 'Défaite': 'tt_defaite.png' };
+/* Titres peints (illustration gothique) ; renvoie false si l'image n'est pas encore chargée */
+function paintTitle(label, cx, cy, h, maxW) {
+  const im = TTN[label] && art[TTN[label]]; if (!im) return false;
+  let hh = h, w = im.width * hh / im.height; if (maxW && w > maxW) { hh *= maxW / w; w = maxW; }
+  ctx.drawImage(im, cx - w / 2, cy - hh / 2, w, hh); return true;
+}
+function header(title) { plate(8, 8, 190, 40, 'rgba(20,12,28,0.55)'); if (!paintTitle(title, 103, 28.5, 30, 160)) text(title, 103, 28.5, 18, '#f3e6c8', 'center', '700'); }
 const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 /* Pictos dorés (engrenage, son, musique…) dessinés au même style que l'interface */
 function glyph(kind, cx, cy, sz, on) {
@@ -322,10 +330,10 @@ function button(rect, label, sub, enabled, accent) {
   ctx.lineWidth = 2; ctx.strokeStyle = enabled ? '#c9a15a' : '#3a3244'; ctx.stroke(); }
   const a = enabled ? 1 : 0.45;
   ctx.globalAlpha = a;
-  if (sub) { text(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 15, '#f3e6c8'); text(sub, rect.x + rect.w / 2, rect.y + rect.h / 2 + 11, 13, '#e6c36e', 'center', '500'); }
+  if (sub) { if (!paintTitle(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 26, rect.w - 40)) text(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 15, '#f3e6c8'); let ss = 13; ctx.font = '500 13px Cinzel, Georgia, serif'; const sw = ctx.measureText(sub).width; if (sw > rect.w - 14) ss = Math.max(8.5, 13 * (rect.w - 14) / sw); text(sub, rect.x + rect.w / 2, rect.y + rect.h / 2 + 11, ss, '#e6c36e', 'center', '500'); }
   else if (label === '⚙') glyph('gear', rect.x + rect.w / 2, rect.y + rect.h / 2, Math.min(26, rect.h * 0.55));
   else if (label.endsWith(' ▶')) { const l = label.slice(0, -2), tw = l.length * 7.6; text(l, rect.x + rect.w / 2 - 9, rect.y + rect.h / 2, 15, '#f3e6c8'); glyph('arrow', rect.x + rect.w / 2 + tw / 2 + 1, rect.y + rect.h / 2, 15); }
-  else text(label, rect.x + rect.w / 2, rect.y + rect.h / 2, 15, '#f3e6c8');
+  else if (!paintTitle(label, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.min(30, rect.h * 0.78), rect.w - 30)) text(label, rect.x + rect.w / 2, rect.y + rect.h / 2, 15, '#f3e6c8');
   ctx.globalAlpha = 1;
 }
 
@@ -622,7 +630,7 @@ function drawBonusPanel() {
 function drawPause() {
   if (bonView) { drawBonusPanel(); return; }
   dim(0.8); panel(40, 140, 280, 310);
-  text('Pause', W / 2, 184, 24, '#e6c36e', 'center', '800');
+  if (!paintTitle('Pause', W / 2, 184, 40)) text('Pause', W / 2, 184, 24, '#e6c36e', 'center', '800');
   button(PM.cont, 'Continuer', null, true, '#2b4a3a');
   [['sfx', 'Sons', save.set.sfx], ['mus', 'Musique', save.set.mus], ['vib', 'Vibr.', save.set.vib]].forEach(([k, n, on]) => {
     const r = PM[k]; plate(r.x, r.y, r.w, r.h, on ? 'rgba(32,110,70,0.7)' : 'rgba(80,30,30,0.7)');
@@ -680,13 +688,13 @@ function drawButtons() {
 /* ---------- Écrans superposés ---------- */
 function dim(a) { ctx.fillStyle = 'rgba(5,3,8,' + a + ')'; ctx.fillRect(0, 0, W, H); }
 function wrapLines(s, maxW, size) {
-  ctx.font = '500 ' + size + 'px Grenze Gotisch, Georgia, serif';
+  ctx.font = '500 ' + size + 'px Cinzel, Georgia, serif';
   const lines = []; let cur = '';
   for (const w of s.split(' ')) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
   lines.push(cur); return lines;
 }
 function wrap(s, x, y, maxW, size, lh, color, align, left) {
-  ctx.font = '500 ' + size + 'px Grenze Gotisch, Georgia, serif';
+  ctx.font = '500 ' + size + 'px Cinzel, Georgia, serif';
   const words = s.split(' '), lines = []; let cur = '';
   for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
   lines.push(cur);
@@ -795,8 +803,8 @@ function drawMenu() {
   ashes(W - 14, 22);
   button(R.gear, '⚙', null, true, '#2f2a4a');
   if (save.vip) text('👑 Pass Seigneur', 58, 22, 12, '#e6c36e', 'left', '700');
-  text('MELDKEEP', W / 2, 128, 44, '#e6c36e', 'center', '800');
-  text('Fusionne · Défends · Survis', W / 2, 170, 13, '#f3e6c8', 'center', '600');
+  if (art['logo.png']) { const lw = 270, lh = lw * art['logo.png'].height / art['logo.png'].width; ctx.drawImage(art['logo.png'], W / 2 - lw / 2, 150 - lh / 2 - 12, lw, lh); } else text('MELDKEEP', W / 2, 128, 44, '#e6c36e', 'center', '800');
+  text('Fusionne · Défends · Survis', W / 2, 232, 13, '#f3e6c8', 'center', '600');
   if (artPending > 0) text('Chargement des illustrations…', W / 2, 622, 11, '#9a8fa8', 'center', '500');
   
   const total = LEVELS.reduce((s, l) => s + (save.prog[l.id] || 0), 0);
@@ -808,7 +816,7 @@ function drawMenu() {
   } else text('Prochaine récompense quotidienne : demain', W / 2, R.daily.y + 24, 12, '#8a7f98', 'center', '500');
   const sect = (label, y) => {
     ctx.strokeStyle = 'rgba(201,161,90,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(W - 24, y); ctx.stroke();
-    ctx.font = '700 12px Grenze Gotisch, Georgia, serif'; const tw = ctx.measureText(label).width + 22;
+    ctx.font = '700 12px Cinzel, Georgia, serif'; const tw = ctx.measureText(label).width + 22;
     ctx.fillStyle = 'rgba(10,7,14,0.92)'; ctx.fillRect(W / 2 - tw / 2, y - 9, tw, 18); text(label, W / 2, y, 12, '#e6c36e', 'center', '700');
   };
   sect('MODE MERGE', 330);
@@ -838,7 +846,7 @@ function medal(x, y, r, open, st, on, pulse, kind, num, boss) {
   if (on) { ctx.save(); ctx.shadowColor = '#fff1b0'; ctx.shadowBlur = 16; ctx.drawImage(im, x - ww / 2, y - hh / 2, ww, hh); ctx.restore(); }
   ctx.drawImage(im, x - ww / 2, y - hh / 2, ww, hh);
   if (open) {
-    ctx.font = '800 ' + Math.round(r * 0.95) + 'px Grenze Gotisch, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '800 ' + Math.round(r * 0.95) + 'px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,5,12,0.9)'; ctx.lineJoin = 'round'; ctx.strokeText(String(num), x, y + 1);
     const g = ctx.createLinearGradient(0, y - r * 0.5, 0, y + r * 0.5); g.addColorStop(0, '#fff1b8'); g.addColorStop(1, '#d9a63a');
     ctx.fillStyle = g; ctx.fillText(String(num), x, y + 1);
@@ -880,7 +888,7 @@ function drawStory() {
     else if (art['lv_lock.png']) { ctx.save(); ctx.globalAlpha = 0.8; ctx.drawImage(art['lv_lock.png'], r.x + r.w / 2 - 9, r.y + r.h / 2 - 9, 18, 18); ctx.restore(); }
   });
   button(R.lvBack, 'Retour', null, true, '#2f2a4a');
-  button(R.lvPlay, open ? (st ? 'Rejouer' : 'JOUER') : 'Verrouillé', null, open, '#7a2f2f');
+  button(R.lvPlay, open ? (st ? 'Rejouer' : 'Jouer') : 'Verrouillé', null, open, '#7a2f2f');
 }
 
 /* ---------- Réglages ---------- */
@@ -907,7 +915,7 @@ function drawOver() {
   const win = game.state === 'win', L = game.level;
   dim(0.84); panel(22, 60, 316, 524);
   if (win) {
-    text('Victoire !', W / 2, 104, 28, '#ffe27a', 'center', '800');
+    if (!paintTitle('Victoire !', W / 2, 104, 54)) text('Victoire !', W / 2, 104, 28, '#ffe27a', 'center', '800');
     starsRow(W / 2, 156, game.stars, 18, 46, true);
     text(L.name + (game.tier ? ' · ' + DIFFS[game.tier].n : ''), W / 2, 200, 13, '#d9ccb5', 'center', '500');
   } else {
@@ -1207,7 +1215,7 @@ function drawButtons() {
   const cost = game.summonCost(), full = game.emptyCells().length === 0;
   const ok = game.state === 'play' && game.gold >= cost && !full;
   button(BTN.summon, full ? 'Plateau plein' : 'Invoquer', full ? 'Fusionne !' : '🪙 ' + cost, ok, '#5a2b2b');
-  button(BTN.ad, '📺 Gratuit', game.adLeft > 0 ? 'Champion Nv2' : 'Épuisé', game.adLeft > 0 && game.state === 'play', '#2b4a3a');
+  button(BTN.ad, '📺 Gratuit', game.adLeft > 0 ? 'Champion' : 'Épuisé', game.adLeft > 0 && game.state === 'play', '#2b4a3a');
   button(BTN.speed, 'x' + speed, null, true, '#2f2a4a');
 }
 function drawChoose() {
@@ -1226,7 +1234,7 @@ function drawChoose() {
 function drawOver() {
   dim(0.84);
   panel(22, 70, 316, 506);
-  if (game.won) { text('Victoire !', W / 2, 110, 28, '#ffe27a', 'center', '800'); starsRow(W / 2, 168, game.stars, 18, 46, true); text(game.level.name + (game.tier ? ' · ' + DIFFS[game.tier].n : ''), W / 2, 214, 14, '#d9ccb5', 'center', '500'); }
+  if (game.won) { if (!paintTitle('Victoire !', W / 2, 108, 54)) text('Victoire !', W / 2, 110, 28, '#ffe27a', 'center', '800'); starsRow(W / 2, 168, game.stars, 18, 46, true); text(game.level.name + (game.tier ? ' · ' + DIFFS[game.tier].n : ''), W / 2, 214, 14, '#d9ccb5', 'center', '500'); }
   else { emoji('💀', W / 2, 120, 56); text('Le mur est tombé', W / 2, 180, 24, '#f3e6c8', 'center', '700'); text(game.level ? 'Vague ' + game.wave + ' sur ' + game.level.waves : 'Vague atteinte : ' + game.wave, W / 2, 222, 18, '#e6c36e', 'center', '700'); }
   text(game.kills + ' ennemis vaincus · ' + game.merges + ' fusions', W / 2, 252, 12, '#9a8fa8', 'center', '500');
   const gain = game._paid || 0;
@@ -1296,8 +1304,8 @@ function drawLoading() {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120c1a'); g.addColorStop(1, '#07050a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if (splashImg && splashImg.complete && splashImg.naturalWidth) { coverImage(splashImg, 0, 0, W, H); const sg = ctx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, 'rgba(7,5,10,0.55)'); sg.addColorStop(0.5, 'rgba(7,5,10,0.25)'); sg.addColorStop(1, 'rgba(7,5,10,0.8)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H); }
   const k = artTotal ? (artTotal - artPending) / artTotal : 0, shown = Math.min(1, Math.max(k * 0.92 + (mapDone ? 0.04 : 0) + (fontsDone ? 0.04 : 0), 0));
-  ctx.save(); ctx.shadowColor = 'rgba(230,195,110,0.55)'; ctx.shadowBlur = 24; text('MELDKEEP', W / 2, 250, 44, '#e6c36e', 'center', '800'); ctx.restore();
-  text('Fusionne · Défends · Survis', W / 2, 292, 13, '#f3e6c8', 'center', '600');
+  if (art['logo.png']) { const lw = 300, lh = lw * art['logo.png'].height / art['logo.png'].width; ctx.drawImage(art['logo.png'], W / 2 - lw / 2, 262 - lh / 2, lw, lh); } else { ctx.save(); ctx.shadowColor = 'rgba(230,195,110,0.55)'; ctx.shadowBlur = 24; text('MELDKEEP', W / 2, 250, 44, '#e6c36e', 'center', '800'); ctx.restore(); }
+  text('Fusionne · Défends · Survis', W / 2, 352, 13, '#f3e6c8', 'center', '600');
   const bx = 50, by = 400, bw = W - 100, bh = 14;
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; rr(bx, by, bw, bh, 7); ctx.fill();
   if (shown > 0.01) { const gr = ctx.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, '#a8742a'); gr.addColorStop(1, '#f0d27a'); ctx.fillStyle = gr; rr(bx + 1.5, by + 1.5, Math.max(10, (bw - 3) * shown), bh - 3, 5.5); ctx.fill(); }
