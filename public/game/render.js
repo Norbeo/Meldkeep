@@ -324,7 +324,7 @@ const TTN = { 'Aventure': 'tt_aventure.png', 'Histoire': 'tt_histoire.png', 'Inv
 const TTBODY = { 'Aventure': 70, 'Histoire': 70, 'Invoquer': 68, 'Améliorations': 68, 'Boutique': 48, 'Retour': 49, 'Jouer': 49, 'Pause': 48 };   // hauteur du corps des lettres (pour égaliser les tailles)
 function paintTitle(label, cx, cy, h, maxW, maxH) {
   const im = TTN[label] && art[TTN[label]]; if (!im) return false;
-  let hh = h * (TTBODY[label] ? Math.min(1.2, 69 / TTBODY[label]) : 1); if (maxH && hh > maxH) hh = maxH;
+  let hh = h * (TTBODY[label] ? Math.min(1.08, 69 / TTBODY[label]) : 1); if (maxH && hh > maxH) hh = maxH;
   let w = im.width * hh / im.height; if (maxW && w > maxW) { hh *= maxW / w; w = maxW; }
   ctx.drawImage(im, cx - w / 2, cy - hh / 2, w, hh); return true;
 }
