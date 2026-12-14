@@ -1055,7 +1055,7 @@ const SL = () => storyMode === 'merge' ? MLEVELS : LEVELS;
 const SP = () => storyMode === 'merge' ? save.mprog : save.prog;
 let MAPDATA = { map: buildMap(SPIRAL_PATH), painted: false }, flipCache = {}, mapDone = false, fontsDone = false;
 /* Cartes et entrées : chaque niveau a sa carte [numéro, miroir gauche/droite] */
-const LMAP = { 1: [0, 0], 2: [1, 0], 3: [0, 1], 4: [1, 1], 5: [1, 0], 6: [0, 1], 7: [0, 0], 8: [1, 1] };
+const LMAP = { 1: [0, 0], 2: [1, 0], 3: [2, 0], 4: [0, 1], 5: [1, 1], 6: [2, 1], 7: [0, 0], 8: [1, 0] };
 function mapFor(mi, fl) {
   const raw = (MAPS[mi] && MAPS[mi].raw) || MAPS[0].raw;
   if (!raw) return MAPDATA.map;
@@ -1064,7 +1064,7 @@ function mapFor(mi, fl) {
   return flipCache[key] = buildMap(raw.path.map(tx), { roadHalf: raw.roadHalf, slotPos: raw.slots.map(tx) });
 }
 
-const MAPS = [{ img: 'map1.jpg', json: 'assets/map1.json' }, { img: 'map2.jpg', json: 'assets/map2.json' }];
+const MAPS = [{ img: 'map1.jpg', json: 'assets/map1.json' }, { img: 'map2.jpg', json: 'assets/map2.json' }, { img: 'map3.jpg', json: 'assets/map3.json' }];
 function loadMapFile() {
   try {
     Promise.all(MAPS.map(m => fetch(m.json).then(r => r.ok ? r.json() : null).catch(() => null))).then(js => {
@@ -1166,7 +1166,7 @@ function loadArt(name, tries) {
   im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
   im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
 }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -1310,10 +1310,10 @@ function drawPathArrows() {
     const p = m.at(d); if (p.x < 8 || p.x > W - 8 || p.y < 30 || p.y > H - 56) continue;
     const a = Math.min(1, d / 50, (m.total - d) / 80) * (0.5 + 0.3 * Math.sin(t * 3 - d * 0.045));
     if (a <= 0.02) continue;
-    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang);
-    ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(3, 0); ctx.lineTo(-4, 6);
-    ctx.strokeStyle = 'rgba(20,12,8,' + (a * 0.8) + ')'; ctx.lineWidth = 5.5; ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,214,120,' + a + ')'; ctx.lineWidth = 2.8; ctx.stroke();
+    const big = Math.round(d / gap + (t * 26 / gap)) % 3 === 0, im = art[big ? 'ar_glow.png' : 'ar_gold.png'];
+    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang + 1.5708);
+    if (im) { const w = big ? 24 : 21, h = w * im.height / im.width; ctx.globalAlpha = Math.min(1, a * 1.5); ctx.drawImage(im, -w / 2, -h / 2, w, h); }
+    else { ctx.rotate(-1.5708); ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(3, 0); ctx.lineTo(-4, 6); ctx.strokeStyle = 'rgba(255,214,120,' + a + ')'; ctx.lineWidth = 2.8; ctx.stroke(); }
     ctx.restore();
   }
   let d0 = 0; for (; d0 < m.total; d0 += 6) { const q = m.at(d0); if (q.x > 14 && q.x < W - 14 && q.y > 36 && q.y < H - 60) break; }
@@ -1321,7 +1321,8 @@ function drawPathArrows() {
   ctx.translate(q.x, q.y); ctx.rotate(q.ang);
   const g = ctx.createRadialGradient(0, 0, 2, 0, 0, 26 + pl * 6); g.addColorStop(0, 'rgba(255,60,40,0.55)'); g.addColorStop(1, 'rgba(255,60,40,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 26 + pl * 6, 0, 6.2832); ctx.fill();
-  for (let k = 0; k < 2; k++) { const x = -8 + k * 9 + pl * 3; ctx.beginPath(); ctx.moveTo(x - 4, -8); ctx.lineTo(x + 5, 0); ctx.lineTo(x - 4, 8); ctx.strokeStyle = 'rgba(30,6,4,0.85)'; ctx.lineWidth = 6.5; ctx.stroke(); ctx.strokeStyle = k ? '#ff5a3c' : '#ff8a5c'; ctx.lineWidth = 3.4; ctx.stroke(); }
+  const ri = art['ar_red.png']; if (ri) { ctx.rotate(1.5708); const w = 34 + pl * 4, h = w * ri.height / ri.width; ctx.drawImage(ri, -w / 2, -h / 2, w, h); }
+  else { for (let k = 0; k < 2; k++) { const x = -8 + k * 9 + pl * 3; ctx.beginPath(); ctx.moveTo(x - 4, -8); ctx.lineTo(x + 5, 0); ctx.lineTo(x - 4, 8); ctx.strokeStyle = 'rgba(255,60,40,0.9)'; ctx.lineWidth = 3; ctx.stroke(); } }
   ctx.restore();
 }
 function drawDecor() {
@@ -1352,6 +1353,18 @@ function slotAt(p, rad) {
 /* ---------- Évolution : chaque fusion fait monter le rang ----------
    1-2 Recrue · 3-4 Vétéran (argent) · 5-6 Élite (or) · 7 Héros (flammes) · 8 Légende (runes + couronne) */
 const TIERS = [null, { n: 0 }, { n: 0 }, { n: 1, c: '#cfd8e6' }, { n: 1, c: '#cfd8e6' }, { n: 2, c: '#f0c35a' }, { n: 2, c: '#f0c35a' }, { n: 3, c: '#ff8a3d' }, { n: 4, c: '#ffe27a' }];
+function groundAura(T, lvl, t) {
+  const k = 0.9 + Math.min(lvl, 8) * 0.075, pul = 0.72 + 0.28 * Math.sin(t * 3 + lvl);
+  ctx.save(); ctx.translate(0, 13); ctx.scale(1, 0.42);
+  const R = 40 * k, g = ctx.createRadialGradient(0, 0, 3, 0, 0, R);
+  g.addColorStop(0, T.color + 'dd'); g.addColorStop(0.55, T.color + '66'); g.addColorStop(1, T.color + '00');
+  ctx.globalAlpha = pul; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.2832); ctx.fill();
+  ctx.globalAlpha = 0.9; ctx.shadowColor = T.color; ctx.shadowBlur = 10 + lvl; ctx.strokeStyle = T.color; ctx.lineWidth = 3.2 + lvl * 0.2;
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.68, 0, 6.2832); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.globalAlpha = 0.65; ctx.lineWidth = 2; ctx.setLineDash([10, 9]); ctx.rotate(t * 0.9);
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore(); ctx.globalAlpha = 1;
+}
 function drawAura(tier, T, t, lvl) {
   if (!tier.n) return;
   const r = 24 + tier.n * 4 + (lvl % 2) * 2, pul = 0.75 + 0.25 * Math.sin(t * 3);
@@ -1373,12 +1386,7 @@ function drawUnit(u, cx, cy, lift) {
   u._rk = rank;
   const ev = u._ft ? Math.max(0, 1 - (now - u._ft) / 700) : 0;
   ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
-  // socle
-  ctx.beginPath(); ctx.ellipse(0, 12, 22, 9, 0, 0, 6.2832);
-  if (art['socle1.png'] && !lift) { ctx.globalAlpha = 0.85; } else { ctx.fillStyle = 'rgba(8,6,12,0.7)'; ctx.fill(); }
-  ctx.lineWidth = 1.5 + u.lvl * 0.3; ctx.strokeStyle = T.color;
-  if (u.lvl >= 5) { ctx.shadowColor = T.color; ctx.shadowBlur = 8 + u.lvl; }
-  ctx.stroke(); ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+  groundAura(T, u.lvl, t);
   drawAura(tier, T, t, u.lvl);
   if (spr) {
     ctx.save(); ctx.shadowColor = T.color; ctx.shadowBlur = u.lvl >= 3 ? 5 + u.lvl * 2 : 0;
@@ -1978,6 +1986,18 @@ function hasPair(u) {
 /* ---------- Évolution : chaque fusion fait monter le rang ----------
    1-2 Recrue · 3-4 Vétéran (argent) · 5-6 Élite (or) · 7 Héros (flammes) · 8 Légende (runes + couronne) */
 const TIERS = [null, { n: 0 }, { n: 0 }, { n: 1, c: '#cfd8e6' }, { n: 1, c: '#cfd8e6' }, { n: 2, c: '#f0c35a' }, { n: 2, c: '#f0c35a' }, { n: 3, c: '#ff8a3d' }, { n: 4, c: '#ffe27a' }];
+function groundAura(T, lvl, t) {
+  const k = 0.9 + Math.min(lvl, 8) * 0.075, pul = 0.72 + 0.28 * Math.sin(t * 3 + lvl);
+  ctx.save(); ctx.translate(0, 13); ctx.scale(1, 0.42);
+  const R = 40 * k, g = ctx.createRadialGradient(0, 0, 3, 0, 0, R);
+  g.addColorStop(0, T.color + 'dd'); g.addColorStop(0.55, T.color + '66'); g.addColorStop(1, T.color + '00');
+  ctx.globalAlpha = pul; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 6.2832); ctx.fill();
+  ctx.globalAlpha = 0.9; ctx.shadowColor = T.color; ctx.shadowBlur = 10 + lvl; ctx.strokeStyle = T.color; ctx.lineWidth = 3.2 + lvl * 0.2;
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.68, 0, 6.2832); ctx.stroke(); ctx.shadowBlur = 0;
+  ctx.globalAlpha = 0.65; ctx.lineWidth = 2; ctx.setLineDash([10, 9]); ctx.rotate(t * 0.9);
+  ctx.beginPath(); ctx.arc(0, 0, R * 0.9, 0, 6.2832); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore(); ctx.globalAlpha = 1;
+}
 function drawAura(tier, T, t, lvl) {
   if (!tier.n) return;
   const r = 24 + tier.n * 4 + (lvl % 2) * 2, pul = 0.75 + 0.25 * Math.sin(t * 3);
