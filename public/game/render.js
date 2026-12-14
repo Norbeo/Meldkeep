@@ -89,7 +89,7 @@ const SL = () => storyMode === 'merge' ? MLEVELS : LEVELS;
 const SP = () => storyMode === 'merge' ? save.mprog : save.prog;
 let MAPDATA = { map: buildMap(SPIRAL_PATH), painted: false }, flipCache = {}, mapDone = false, fontsDone = false;
 /* Cartes et entrées : chaque niveau a sa carte [numéro, miroir gauche/droite] */
-const LMAP = { 1: [0, 0], 2: [1, 0], 3: [2, 0], 4: [3, 0], 5: [4, 0], 6: [5, 0], 7: [2, 1], 8: [5, 1] };
+const LMAP = { 1: [0, 0], 2: [1, 0], 3: [2, 0], 4: [3, 0], 5: [4, 0], 6: [5, 0], 7: [6, 0], 8: [7, 0] };
 function mapFor(mi, fl) {
   const raw = (MAPS[mi] && MAPS[mi].raw) || MAPS[0].raw;
   if (!raw) return MAPDATA.map;
@@ -98,7 +98,7 @@ function mapFor(mi, fl) {
   return flipCache[key] = buildMap(raw.path.map(tx), { roadHalf: raw.roadHalf, slotPos: raw.slots.map(tx) });
 }
 
-const MAPS = [{ img: 'map1.jpg', json: 'assets/map1.json' }, { img: 'map2.jpg', json: 'assets/map2.json' }, { img: 'map3.jpg', json: 'assets/map3.json' }, { img: 'map4.jpg', json: 'assets/map4.json' }, { img: 'map5.jpg', json: 'assets/map5.json' }, { img: 'map6.jpg', json: 'assets/map6.json' }];
+const MAPS = [{ img: 'map1.jpg', json: 'assets/map1.json' }, { img: 'map2.jpg', json: 'assets/map2.json' }, { img: 'map3.jpg', json: 'assets/map3.json' }, { img: 'map4.jpg', json: 'assets/map4.json' }, { img: 'map5.jpg', json: 'assets/map5.json' }, { img: 'map6.jpg', json: 'assets/map6.json' }, { img: 'map7.jpg', json: 'assets/map7.json' }, { img: 'map8.jpg', json: 'assets/map8.json' }];
 function loadMapFile() {
   try {
     Promise.all(MAPS.map(m => fetch(m.json).then(r => r.ok ? r.json() : null).catch(() => null))).then(js => {
@@ -200,7 +200,7 @@ function loadArt(name, tries) {
   im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
   im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
 }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'map7.jpg', 'map8.jpg', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -346,7 +346,7 @@ function drawPathArrows() {
     if (a <= 0.02) continue;
     const big = Math.round(d / gap + (t * 26 / gap)) % 3 === 0, im = art[big ? 'ar_glow.png' : 'ar_gold.png'];
     ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.ang + 1.5708);
-    if (im) { const w = 21, h = w * im.height / im.width; ctx.globalAlpha = Math.min(1, a * 1.5) * (big ? 0.55 : 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); }
+    if (im) { const w = big ? 31.5 : 21, h = w * im.height / im.width; ctx.globalAlpha = Math.min(1, a * 1.5) * (big ? 0.8 : 1); ctx.drawImage(im, -w / 2, -h / 2, w, h); }
     else { ctx.rotate(-1.5708); ctx.beginPath(); ctx.moveTo(-4, -6); ctx.lineTo(3, 0); ctx.lineTo(-4, 6); ctx.strokeStyle = 'rgba(255,214,120,' + a + ')'; ctx.lineWidth = 2.8; ctx.stroke(); }
     ctx.restore();
   }
