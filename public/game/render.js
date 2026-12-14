@@ -125,7 +125,7 @@ function newGame(level) { if (artPending > 0) { toast('Chargement des illustrati
   paused = false;
   if (!level || level.infinite) selTier = 0;
   const ml = MAPS[0].raw ? ((!level || level.infinite) ? [Math.floor(Math.random() * MAPS.length), Math.floor(Math.random() * 2)] : (LMAP[level.id] || [0, 0])) : [0, 0];
-  game = new TDGame({ level: level || INFINITE, map: mapFor(ml[0], ml[1]) }); game.mapIdx = ml[0]; game.flip = ml[1]; M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
+  game = new TDGame({ level: level || INFINITE, map: mapFor(ml[0], ml[1]) }); game.mapIdx = ml[0]; game.flip = ml[1]; game.spdMul = Math.max(0.55, Math.min(1.05, game.map.total / 1600)); M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
   settled = false; drag = null; ad = null; sel = null; banner = null; scene = 'game'; speed = 1;
   track('run_start', { level: game.level.id, runs: save.runs, vip: save.vip });
 }

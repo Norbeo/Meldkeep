@@ -206,7 +206,7 @@ class TDGame {
     const hp = this.hpOf(w) * K.hp * (item.big || 1);
     const base = 22 + Math.min(w, 30) * 0.35;
     this.enemies.push({
-      id: this.nextId++, kind: k, d: 0, hp, maxhp: hp, spd: base * K.spd, flash: 0,
+      id: this.nextId++, kind: k, d: 0, hp, maxhp: hp, spd: base * K.spd * (this.spdMul || 1), flash: 0,
       dmg: K.boss ? 5 : (item.big ? 3 : 1), boss: !!K.boss, fly: !!K.fly, big: item.big || 1, t: 0,
     });
   }
