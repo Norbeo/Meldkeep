@@ -202,7 +202,7 @@ function loadArt(name, tries) {
   im.onerror = () => { if (tries < 4) setTimeout(() => loadArt(name, tries + 1), 600 * (tries + 1)); else artPending--; };
   im.src = 'assets/' + name + (tries ? '?r=' + tries + Date.now() % 1000 : '');
 }
-['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'map7.jpg', 'map8.jpg', 'map9.jpg', 'map10.jpg', 'zombie.png', 'zombie_walk.png', 'imp.png', 'imp_walk.png', 'dwolf.png', 'dwolf_walk.png', 'spider.png', 'spider_walk.png', 'gargoyle.png', 'gargoyle_walk.png', 'orc.png', 'orc_walk.png', 'cultist.png', 'cultist_walk.png', 'vampire.png', 'vampire_walk.png', 'armor.png', 'armor_walk.png', 'golem.png', 'golem_walk.png', 'lich.png', 'lich_walk.png', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'logo.png', 'tt_aventure.png', 'tt_histoire.png', 'tt_invoquer.png', 'tt_ameliorations.png', 'tt_boutique.png', 'tt_retour.png', 'tt_jouer.png', 'tt_pause.png', 'tt_victoire.png', 'tt_defaite.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
+['menu.jpg', 'battle.jpg', 'map1.jpg', 'map2.jpg', 'map3.jpg', 'map4.jpg', 'map5.jpg', 'map6.jpg', 'map7.jpg', 'map8.jpg', 'map9.jpg', 'map10.jpg', 'zombie.png', 'zombie_walk.png', 'imp.png', 'imp_walk.png', 'dwolf.png', 'dwolf_walk.png', 'spider.png', 'spider_walk.png', 'gargoyle.png', 'gargoyle_walk.png', 'orc.png', 'orc_walk.png', 'cultist.png', 'cultist_walk.png', 'vampire.png', 'vampire_walk.png', 'armor.png', 'armor_walk.png', 'golem.png', 'golem_walk.png', 'lich.png', 'lich_walk.png', 'ar_gold.png', 'ar_glow.png', 'ar_red.png', 'warlord_walk.png', 'warlord.png', 'paladin1.png', 'paladin2.png', 'paladin3.png', 'paladin4.png', 'font_s.png', 'font_m.png', 'font_l.png', 'logo.png', 'tt_aventure.png', 'tt_histoire.png', 'tt_invoquer.png', 'tt_ameliorations.png', 'tt_boutique.png', 'tt_retour.png', 'tt_jouer.png', 'tt_pause.png', 'tt_victoire.png', 'tt_defaite.png', 'fxs_gold.png', 'fxs_heal.png', 'fxs_hit.png', 'fxs_ice.png', 'fxs_holy.png', 'fxs_magic.png', 'archer1.png', 'archer2.png', 'archer3.png', 'archer4.png', 'mage1.png', 'mage2.png', 'mage3.png', 'mage4.png', 'lance1.png', 'lance2.png', 'lance3.png', 'lance4.png', 'fx_arrow1.png', 'fx_arrow2.png', 'fx_arrowhit.png', 'fx_orb1.png', 'fx_orb2.png', 'fx_orbhit.png', 'fx_slash1.png', 'fx_slash2.png', 'fx_slashhit.png', 'ui_btn.png', 'ui_panel.png', 'ic_wall.png', 'ic_bag.png', 'ic_forge.png', 'ic_bolt.png', 'ic_clover.png', 'ic_shield.png', 'ic_gift.png', 'ic_tv.png', 'ic_skull.png', 'ic_crown.png', 'ic_dragon.png', 'ic_chest.png', 'ui_square.png', 'ui_coin.png', 'ui_flame.png', 'skeleton.png', 'rat.png', 'knight.png', 'bat.png', 'shaman.png', 'necro.png', 'skel_walk.png', 'ghoul_walk.png', 'wraith_walk.png', 'dragon_walk.png', 'rat_walk.png', 'pyro1.png', 'pyro2.png', 'pyro3.png', 'pyro4.png', 'cryo1.png', 'cryo2.png', 'cryo3.png', 'cryo4.png', 'fx_fire1.png', 'fx_fire2.png', 'fx_firehit.png', 'fx_ice1.png', 'fx_ice2.png', 'fx_icehit.png', 'knight_walk.png', 'bat_walk.png', 'shaman_walk.png', 'necro_walk.png', 'lv_gold.png', 'lv_bronze.png', 'lv_lock.png', 'star_on.png', 'star_off.png', 'badge.png', 'boss_icon.png', 'fond.jpg', 'g_gear.png', 'g_arrow.png', 'g_sound.png', 'g_music.png', 'g_vib.png', 'g_book.png', 'g_trash.png', 'socle1.png', 'socle2.png', 'socle3.png', 'ghoul.png', 'wraith.png', 'boss.png'].forEach(n => loadArt(n));
 
 function drawSprite(im, cx, cy, h) { const w = im.width * h / im.height; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); }
 function coverImage(im, x, y, w, h) {
@@ -216,11 +216,57 @@ function rr(x, y, w, h, r) {
   ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
 }
+/* ---------- Police peinte (atlas de lettres gothiques dorées) ---------- */
+const FONTM = {"s":{"h":28,"g":{"É":[0,0,24,35,33.5],"Ô":[26,0,26,35,32.9],"À":[54,0,27,35,33.1],"Î":[83,0,19,35,33.1],"È":[104,0,24,35,32.9],"R":[130,0,28,33,30.0],"Q":[160,0,25,33,30.0],"Ç":[187,0,23,33,24.9],"B":[212,0,25,32,30.0],"D":[239,0,26,32,30.0],"E":[267,0,24,32,30.0],"F":[293,0,24,32,30.0],"A":[319,0,28,32,30.0],"C":[349,0,24,32,30.0],"G":[375,0,26,32,30.0],"H":[403,0,28,32,30.0],"I":[433,0,14,32,30.0],"J":[449,0,21,32,30.0],"K":[472,0,26,32,30.0],"L":[500,0,25,32,30.0],"M":[527,0,29,32,30.0],"N":[558,0,26,32,30.0],"O":[586,0,24,32,30.0],"P":[612,0,24,32,30.0],"T":[638,0,27,32,30.0],"V":[667,0,26,32,30.0],"X":[695,0,27,32,30.0],"S":[724,0,23,32,30.0],"U":[749,0,26,32,30.0],"W":[777,0,32,32,30.0],"3":[811,0,21,32,30.2],"Z":[834,0,24,32,30.0],"0":[860,0,22,32,30.0],"1":[884,0,17,32,30.0],"Y":[903,0,26,32,30.0],"2":[931,0,22,32,30.2],"5":[955,0,21,32,30.0],"7":[978,0,22,32,30.3],"8":[0,37,22,32,29.9],"9":[24,37,21,32,29.9],"6":[47,37,21,32,29.7],"4":[70,37,23,32,29.9],"j":[95,37,15,31,24.5],"h":[112,37,17,30,27.9],"f":[131,37,16,29,27.5],"(":[149,37,13,29,31.4],")":[164,37,13,29,31.4],"/":[179,37,16,28,28.6],"b":[197,37,17,27,24.7],"l":[216,37,13,27,24.5],"k":[231,37,18,27,24.8],"!":[251,37,11,27,24.8],"?":[264,37,18,27,24.8],"d":[284,37,16,26,24.3],"i":[302,37,13,26,23.8],"g":[317,37,18,26,19.4],"q":[337,37,17,26,19.4],"ç":[356,37,16,26,20.6],"★":[374,37,26,26,25.4],"p":[402,37,18,25,19.4],"t":[422,37,14,25,22.8],"y":[438,37,18,25,19.4],"â":[458,37,17,25,22.8],"ê":[477,37,16,25,22.7],"é":[495,37,16,25,22.6],"û":[513,37,18,25,23.1],"ô":[533,37,17,25,23.1],"î":[552,37,12,25,23.1],"ï":[566,37,12,25,23.1],"ë":[580,37,16,25,22.8],";":[598,37,12,25,16.9],"ù":[612,37,18,24,21.5],"+":[632,37,24,24,23.2],"×":[658,37,23,24,23.3],"%":[683,37,24,24,21.9],"♥":[709,37,23,24,24.7],"è":[734,37,16,23,21.1],"à":[752,37,17,23,21.2],"s":[771,37,16,22,19.7],"z":[789,37,18,22,19.6],"c":[809,37,16,21,19.4],"e":[827,37,15,21,19.4],"a":[844,37,17,21,19.3],"n":[863,37,19,21,19.2],"r":[884,37,17,21,19.2],"o":[903,37,17,21,19.4],"m":[922,37,23,21,19.3],"u":[947,37,18,21,19.4],"v":[967,37,18,21,19.4],"w":[987,37,23,21,19.3],"x":[0,71,19,21,19.4],":":[21,71,11,20,17.7],"'":[34,71,12,16,30.0],",":[48,71,12,15,4.8],".":[62,71,11,11,9.0],"·":[75,71,11,11,16.7],"-":[88,71,18,10,15.0],"…":[108,71,24,10,7.9]}},"m":{"h":56,"g":{"É":[0,0,46,69,65.9],"Ô":[48,0,50,68,64.8],"À":[100,0,52,68,65.1],"Î":[154,0,37,68,65.1],"È":[193,0,46,68,64.8],"Q":[241,0,48,65,59.0],"Ç":[291,0,44,64,48.9],"B":[337,0,47,63,59.0],"D":[386,0,50,63,59.0],"E":[438,0,45,63,59.0],"R":[485,0,54,63,59.0],"O":[541,0,46,63,59.0],"7":[589,0,43,63,59.6],"F":[634,0,47,62,59.0],"A":[683,0,53,62,59.0],"H":[738,0,55,62,59.0],"I":[795,0,26,62,59.0],"J":[823,0,40,62,59.0],"K":[865,0,51,62,59.0],"L":[918,0,47,62,59.0],"M":[0,71,56,62,59.0],"N":[58,71,49,62,59.0],"P":[109,71,47,62,59.0],"T":[158,71,53,62,59.0],"V":[213,71,50,62,59.0],"X":[265,71,53,62,59.0],"3":[320,71,41,62,59.4],"Z":[363,71,46,62,59.0],"0":[411,71,42,62,59.0],"1":[455,71,32,62,59.0],"Y":[489,71,50,62,59.0],"2":[541,71,42,62,59.4],"5":[585,71,41,62,59.0],"8":[628,71,41,62,58.8],"9":[671,71,41,62,58.8],"4":[714,71,45,62,58.8],"C":[761,71,46,61,59.0],"G":[809,71,50,61,59.0],"S":[861,71,43,61,59.0],"U":[906,71,50,61,59.0],"W":[958,71,63,61,59.0],"6":[0,135,41,61,58.4],"j":[43,135,28,60,48.0],"h":[73,135,32,58,54.8],"f":[107,135,30,57,54.0],"(":[139,135,25,56,61.8],")":[166,135,24,56,61.8],"/":[192,135,30,54,56.2],"k":[224,135,35,52,48.6],"!":[261,135,20,52,48.6],"?":[283,135,34,52,48.6],"d":[319,135,31,51,47.5],"b":[352,135,32,51,48.3],"l":[386,135,24,51,48.1],"g":[412,135,34,51,37.7],"i":[448,135,23,50,46.5],"q":[473,135,32,50,37.7],"ç":[507,135,30,50,40.2],"p":[539,135,34,49,37.7],"y":[575,135,35,49,37.7],"★":[612,135,50,49,49.8],"t":[664,135,26,48,44.6],"â":[692,135,33,48,44.7],"û":[727,135,35,48,45.1],"ô":[764,135,32,48,45.1],"î":[798,135,21,48,45.1],"ï":[821,135,21,48,45.1],"ë":[844,135,30,48,44.5],"ê":[876,135,30,47,44.4],"é":[908,135,30,47,44.1],";":[940,135,21,47,32.8],"+":[963,135,45,46,45.4],"×":[0,198,44,46,45.5],"%":[46,198,47,46,42.9],"♥":[95,198,45,46,48.3],"ù":[142,198,35,45,42.1],"è":[179,198,30,44,41.2],"à":[211,198,33,44,41.4],"c":[246,198,30,41,37.9],"e":[278,198,29,41,37.7],"a":[309,198,33,41,37.6],"o":[344,198,32,41,37.7],"m":[378,198,43,41,37.6],"s":[423,198,30,41,38.4],"u":[455,198,35,41,37.7],"v":[492,198,35,41,37.7],"w":[529,198,45,41,37.6],"x":[576,198,36,41,37.7],"z":[614,198,33,41,38.1],"n":[649,198,37,40,37.3],"r":[688,198,33,40,37.4],":":[723,198,19,37,34.4],",":[744,198,22,29,8.6],"'":[768,198,21,29,59.0],".":[791,198,19,20,17.0],"·":[812,198,20,20,32.3],"-":[834,198,34,19,28.9],"…":[870,198,45,18,14.8]}},"l":{"h":112,"g":{"É":[0,0,90,136,130.9],"Ô":[92,0,97,134,128.5],"À":[191,0,102,134,129.3],"Î":[295,0,72,134,129.3],"È":[369,0,90,134,128.5],"Q":[461,0,94,127,117.0],"Ç":[557,0,85,126,96.8],"R":[644,0,106,125,117.0],"B":[752,0,92,124,117.0],"D":[846,0,99,124,117.0],"E":[0,138,88,124,117.0],"F":[90,138,92,123,117.0],"M":[184,138,111,123,117.0],"O":[297,138,90,123,117.0],"3":[389,138,79,123,117.8],"Z":[470,138,90,123,117.0],"2":[562,138,81,123,117.8],"7":[645,138,84,123,118.1],"A":[731,138,104,122,117.0],"H":[837,138,107,122,117.0],"I":[946,138,50,122,117.0],"J":[0,264,79,122,117.0],"K":[81,264,99,122,117.0],"L":[182,264,92,122,117.0],"N":[276,264,96,122,117.0],"P":[374,264,91,122,117.0],"T":[467,264,104,122,117.0],"V":[573,264,99,122,117.0],"0":[674,264,83,122,117.0],"1":[759,264,63,122,117.0],"Y":[824,264,97,122,117.0],"5":[923,264,80,122,117.0],"8":[0,388,81,122,116.6],"9":[83,388,79,122,116.6],"4":[164,388,87,122,116.6],"X":[253,388,104,121,117.0],"U":[359,388,97,121,117.0],"W":[458,388,124,121,117.0],"6":[584,388,79,121,115.9],"C":[665,388,91,120,117.0],"G":[758,388,97,120,117.0],"S":[857,388,84,120,117.0],"j":[943,388,53,118,95.0],"h":[0,512,63,114,108.6],"f":[65,512,57,112,107.0],"(":[124,512,47,109,122.6],")":[173,512,47,109,122.6],"/":[222,512,58,106,111.4],"b":[282,512,62,101,95.7],"k":[346,512,68,101,96.2],"!":[416,512,38,101,96.1],"?":[456,512,65,101,96.1],"l":[523,512,46,100,95.1],"d":[571,512,60,99,94.0],"g":[633,512,66,99,74.4],"q":[701,512,61,98,74.4],"ç":[764,512,57,98,79.4],"i":[823,512,44,97,92.1],"p":[869,512,65,96,74.4],"y":[936,512,68,96,74.4],"★":[0,628,99,96,98.6],"û":[101,628,68,94,89.2],"ô":[171,628,62,94,89.2],"î":[235,628,41,94,89.2],"ï":[278,628,41,94,89.2],"t":[321,628,49,93,88.2],"â":[372,628,64,93,88.4],"ê":[438,628,58,93,87.8],"ë":[498,628,58,93,88.1],"é":[558,628,58,92,87.2],";":[618,628,41,92,64.7],"+":[661,628,88,90,89.8],"×":[751,628,87,90,90.0],"%":[840,628,91,90,84.7],"♥":[933,628,88,90,95.6],"ù":[0,726,68,88,83.2],"à":[70,726,64,87,81.7],"è":[136,726,58,86,81.4],"s":[196,726,59,81,75.8],"c":[257,726,57,80,74.7],"z":[316,726,64,80,75.3],"e":[382,726,55,79,74.4],"a":[439,726,64,79,74.2],"n":[505,726,71,79,73.6],"r":[578,726,63,79,73.9],"o":[643,726,62,79,74.4],"m":[707,726,84,79,74.2],"u":[793,726,68,79,74.4],"v":[863,726,67,79,74.4],"w":[932,726,88,79,74.2],"x":[0,816,70,79,74.4],":":[72,816,36,73,67.7],"'":[110,816,41,57,117.0],",":[153,816,42,56,16.2],".":[197,816,37,38,33.0],"·":[236,816,37,38,63.6],"-":[275,816,66,35,56.8],"…":[343,816,89,34,28.7]}}};
+const GOLDISH = c => { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); if (!m) return true; const n = parseInt(m[1], 16), R = n >> 16, G = (n >> 8) & 255, B = n & 255; return R >= 190 && G >= 0.72 * R && B >= 0.3 * R; };
+const fontTint = {};
+function fontSheet(a, color) {
+  const im = art['font_' + a + '.png']; if (!im) return null; if (GOLDISH(color)) return im;
+  const key = a + color; if (fontTint[key]) return fontTint[key];
+  const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d');
+  g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = 0.72; g.fillStyle = color; g.fillRect(0, 0, c.width, c.height);
+  return (fontTint[key] = c);
+}
+function fontPick(capPx) {                       // atlas assez fin pour la densité de pixels de l'écran
+  const need = capPx * dpr * scale; return need <= 30 ? 's' : need <= 60 ? 'm' : 'l';
+}
+function bmOK(size) { return BMON && art['font_s.png'] && art['font_m.png'] && art['font_l.png'] && size * 0.74 * dpr * scale >= 10.5; }
+let BMON = true;
+function fbWidth(ch, size) { ctx.font = '700 ' + size + 'px Cinzel, Georgia, serif'; return ctx.measureText(ch).width + 1; }
+function bmWidth(s, size) {
+  const cap = size * 0.74, F = FONTM[fontPick(cap)], k = cap / F.h; let w = 0;
+  for (const ch of s) { const g = F.g[ch]; w += ch === ' ' ? cap * 0.34 : g ? g[2] * k - cap * 0.05 : fbWidth(ch, size); }
+  return w;
+}
+function tw(s, size) { if (bmOK(size)) return bmWidth(s, size); ctx.font = '500 ' + size + 'px Cinzel, Georgia, serif'; return ctx.measureText(s).width; }
+function bmDraw(s, x, y, size, color, align) {   // texte peint ; x = alignement, y = milieu de la ligne
+  const cap = size * 0.74, a = fontPick(cap), F = FONTM[a], k = cap / F.h, sh = fontSheet(a, color);
+  const wd = bmWidth(s, size); let cx = align === 'right' ? x - wd : align === 'left' ? x : x - wd / 2; const base = y + cap * 0.5;
+  for (const ch of s) {
+    if (ch === ' ') { cx += cap * 0.34; continue; }
+    const g = F.g[ch];
+    if (!g) { ctx.font = '700 ' + size + 'px Cinzel, Georgia, serif'; ctx.fillStyle = color || '#e8dcc8'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(ch, cx, y); cx += fbWidth(ch, size); continue; }
+    ctx.drawImage(sh, g[0], g[1], g[2], g[3], cx, base - g[4] * k, g[2] * k, g[3] * k); cx += g[2] * k - cap * 0.05;
+  }
+}
 const ICONS = { '🔥': 'ui_flame.png', '🪙': 'ui_coin.png', '🏰': 'ic_wall.png', '💰': 'ic_bag.png', '⚒️': 'ic_forge.png', '⚡': 'ic_bolt.png', '🍀': 'ic_clover.png', '🛡️': 'ic_shield.png',
   '🎁': 'ic_gift.png', '📺': 'ic_tv.png', '💀': 'ic_skull.png', '👑': 'ic_crown.png', '🐉': 'ic_dragon.png', '🧰': 'ic_chest.png' };
 const ICON_RE = new RegExp('(' + Object.keys(ICONS).join('|') + ')', 'u');
+let GOTH = true;   // mode tout-gothique (menu, chargement) : lettres plus grosses + contour sombre
 function text(s, x, y, size, color, align, weight) {
-  const gothic = size >= 15 && !/[0-9]/.test(s) && (size >= 30 || s !== s.toUpperCase());   // gothique pour les titres ; lisible (Cinzel) pour le petit texte et les chiffres
+  if (bmOK(size)) {
+    s = String(s).replace(/’/g, "'");
+    if (ICON_RE.test(s) && art['ui_flame.png'] && art['ui_coin.png']) {
+      const parts = s.split(ICON_RE).filter(p => p !== ''), ih = size * 1.25;
+      const wid = parts.map(p => ICONS[p] && art[ICONS[p]] ? art[ICONS[p]].width * ih / art[ICONS[p]].height + 2 : bmWidth(p, size));
+      const tot = wid.reduce((a, b) => a + b, 0); let cx = align === 'right' ? x - tot : align === 'left' ? x : x - tot / 2;
+      parts.forEach((p, i) => { if (ICONS[p] && art[ICONS[p]]) ctx.drawImage(art[ICONS[p]], cx + 1, y - ih / 2, wid[i] - 2, ih); else bmDraw(p, cx, y, size, color, 'left'); cx += wid[i]; });
+      return;
+    }
+    bmDraw(s, x, y, size, color, align); return;
+  }
+  const gothic = GOTH || (size >= 15 && !/[0-9]/.test(s) && (size >= 30 || s !== s.toUpperCase()));   // gothique pour les titres ; lisible (Cinzel) pour le petit texte et les chiffres
+  if (GOTH) { if (size < 20) size = size * 1.16; weight = '700'; }
   ctx.font = (weight || '600') + ' ' + size + 'px ' + (gothic ? '"Grenze Gotisch", Cinzel' : 'Cinzel') + ', Georgia, serif';
   ctx.fillStyle = color || '#e8dcc8'; ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
   if (ICON_RE.test(s) && art['ui_flame.png'] && art['ui_coin.png']) {      // icônes peintes à la place des émojis
@@ -234,6 +280,7 @@ function text(s, x, y, size, color, align, weight) {
     });
     return;
   }
+  if (GOTH) { ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(2.5, size * 0.2); ctx.strokeStyle = 'rgba(8,5,12,0.9)'; ctx.strokeText(s, x, y); ctx.restore(); }
   ctx.fillText(s, x, y);
 }
 function emoji(s, x, y, size, native) {
@@ -258,8 +305,8 @@ function nine(im, x, y, w, h, sc, dc, tint) {          // sc = bord source (px),
 }
 function iconText(icon, s, x, y, size, color, align) {
   const im = art[icon]; if (!im) return false;
-  ctx.font = '700 ' + size + 'px Cinzel, Georgia, serif'; const tw = ctx.measureText(s).width, ih = size + 6, iw = im.width * ih / im.height;
-  const left = align === 'right' ? x - tw - iw - 5 : x;
+  ctx.font = '700 ' + size + 'px Cinzel, Georgia, serif'; const tww = tw(s, size), ih = size + 6, iw = im.width * ih / im.height;
+  const left = align === 'right' ? x - tww - iw - 5 : x;
   ctx.drawImage(im, left, y - ih / 2, iw, ih); text(s, left + iw + 5, y, size, color, 'left', '700'); return true;
 }
 function panel(x, y, w, h, tint) {
@@ -274,12 +321,14 @@ function plate(x, y, w, h, tint) {
 }
 const TTN = { 'Aventure': 'tt_aventure.png', 'Histoire': 'tt_histoire.png', 'Invoquer': 'tt_invoquer.png', 'Améliorations': 'tt_ameliorations.png', 'Boutique': 'tt_boutique.png', 'Retour': 'tt_retour.png', 'Jouer': 'tt_jouer.png', 'Pause': 'tt_pause.png', 'Victoire !': 'tt_victoire.png', 'Défaite': 'tt_defaite.png' };
 /* Titres peints (illustration gothique) ; renvoie false si l'image n'est pas encore chargée */
-function paintTitle(label, cx, cy, h, maxW) {
+const TTBODY = { 'Aventure': 70, 'Histoire': 70, 'Invoquer': 68, 'Améliorations': 68, 'Boutique': 48, 'Retour': 49, 'Jouer': 49, 'Pause': 48 };   // hauteur du corps des lettres (pour égaliser les tailles)
+function paintTitle(label, cx, cy, h, maxW, maxH) {
   const im = TTN[label] && art[TTN[label]]; if (!im) return false;
-  let hh = h, w = im.width * hh / im.height; if (maxW && w > maxW) { hh *= maxW / w; w = maxW; }
+  let hh = h * (TTBODY[label] ? Math.min(1.2, 69 / TTBODY[label]) : 1); if (maxH && hh > maxH) hh = maxH;
+  let w = im.width * hh / im.height; if (maxW && w > maxW) { hh *= maxW / w; w = maxW; }
   ctx.drawImage(im, cx - w / 2, cy - hh / 2, w, hh); return true;
 }
-function header(title) { plate(8, 8, 190, 40, 'rgba(20,12,28,0.55)'); if (!paintTitle(title, 103, 28.5, 30, 160)) text(title, 103, 28.5, 18, '#f3e6c8', 'center', '700'); }
+function header(title) { plate(8, 8, 190, 40, 'rgba(20,12,28,0.55)'); if (!paintTitle(title, 103, 28.5, 28, 170, 38)) text(title, 103, 28.5, 18, '#f3e6c8', 'center', '700'); }
 const inRect = (p, r) => p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h;
 /* Pictos dorés (engrenage, son, musique…) dessinés au même style que l'interface */
 function glyph(kind, cx, cy, sz, on) {
@@ -330,10 +379,10 @@ function button(rect, label, sub, enabled, accent) {
   ctx.lineWidth = 2; ctx.strokeStyle = enabled ? '#c9a15a' : '#3a3244'; ctx.stroke(); }
   const a = enabled ? 1 : 0.45;
   ctx.globalAlpha = a;
-  if (sub) { if (!paintTitle(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 26, rect.w - 40)) text(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 15, '#f3e6c8'); let ss = 13; ctx.font = '500 13px Cinzel, Georgia, serif'; const sw = ctx.measureText(sub).width; if (sw > rect.w - 14) ss = Math.max(8.5, 13 * (rect.w - 14) / sw); text(sub, rect.x + rect.w / 2, rect.y + rect.h / 2 + 11, ss, '#e6c36e', 'center', '500'); }
+  if (sub) { if (!paintTitle(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 24, rect.w - 40, 30)) text(label, rect.x + rect.w / 2, rect.y + rect.h / 2 - 9, 15, '#f3e6c8'); let ss = 13; const sw = tw(sub, 13); if (sw > rect.w - 14) ss = Math.max(9, 13 * (rect.w - 14) / sw); text(sub, rect.x + rect.w / 2, rect.y + rect.h / 2 + 11, ss, '#e6c36e', 'center', '500'); }
   else if (label === '⚙') glyph('gear', rect.x + rect.w / 2, rect.y + rect.h / 2, Math.min(26, rect.h * 0.55));
   else if (label.endsWith(' ▶')) { const l = label.slice(0, -2), tw = l.length * 7.6; text(l, rect.x + rect.w / 2 - 9, rect.y + rect.h / 2, 15, '#f3e6c8'); glyph('arrow', rect.x + rect.w / 2 + tw / 2 + 1, rect.y + rect.h / 2, 15); }
-  else if (!paintTitle(label, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.min(30, rect.h * 0.78), rect.w - 30)) text(label, rect.x + rect.w / 2, rect.y + rect.h / 2, 15, '#f3e6c8');
+  else if (!paintTitle(label, rect.x + rect.w / 2, rect.y + rect.h / 2, Math.min(28, rect.h * 0.74), rect.w - 14, rect.h * 0.92)) text(label, rect.x + rect.w / 2, rect.y + rect.h / 2, 15, '#f3e6c8');
   ctx.globalAlpha = 1;
 }
 
@@ -690,13 +739,13 @@ function dim(a) { ctx.fillStyle = 'rgba(5,3,8,' + a + ')'; ctx.fillRect(0, 0, W,
 function wrapLines(s, maxW, size) {
   ctx.font = '500 ' + size + 'px Cinzel, Georgia, serif';
   const lines = []; let cur = '';
-  for (const w of s.split(' ')) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  for (const w of s.split(' ')) { const t = cur ? cur + ' ' + w : w; if (tw(t, size) > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
   lines.push(cur); return lines;
 }
 function wrap(s, x, y, maxW, size, lh, color, align, left) {
   ctx.font = '500 ' + size + 'px Cinzel, Georgia, serif';
   const words = s.split(' '), lines = []; let cur = '';
-  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (tw(t, size) > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }
   lines.push(cur);
   lines.forEach((l, i) => text(l, x, y + i * lh, size, color || '#d9ccb5', align || 'center', '500'));
   return lines.length;
@@ -792,7 +841,8 @@ function starShape(x, y, r, fill, glow) {
 function starsRow(cx, y, n, r, gap, glow) { for (let i = 0; i < 3; i++) starShape(cx + (i - 1) * gap, y - (i === 1 ? 3 : 0), r, i < n, glow); }
 
 /* ---------- Menu ---------- */
-function drawMenu() {
+function drawMenu() { GOTH = true; try { drawMenu0(); } finally { } }
+function drawMenu0() {
   bg();
   if (art['menu.jpg']) {
     coverImage(art['menu.jpg'], 0, 0, W, H);
@@ -804,7 +854,7 @@ function drawMenu() {
   button(R.gear, '⚙', null, true, '#2f2a4a');
   if (save.vip) text('👑 Pass Seigneur', 58, 22, 12, '#e6c36e', 'left', '700');
   if (art['logo.png']) { const lw = 270, lh = lw * art['logo.png'].height / art['logo.png'].width; ctx.drawImage(art['logo.png'], W / 2 - lw / 2, 150 - lh / 2 - 12, lw, lh); } else text('MELDKEEP', W / 2, 128, 44, '#e6c36e', 'center', '800');
-  text('Fusionne · Défends · Survis', W / 2, 232, 13, '#f3e6c8', 'center', '600');
+  text('Fusionne · Défends · Survis', W / 2, 232, 15, '#f3e6c8', 'center', '600');
   if (artPending > 0) text('Chargement des illustrations…', W / 2, 622, 11, '#9a8fa8', 'center', '500');
   
   const total = LEVELS.reduce((s, l) => s + (save.prog[l.id] || 0), 0);
@@ -813,25 +863,25 @@ function drawMenu() {
     plate(R.daily.x, R.daily.y, R.daily.w, R.daily.h, 'rgba(32,86,58,' + (0.55 + 0.25 * pulse) + ')');
     text('🎁 Récompense du jour · Jour ' + d.streak + '/7', W / 2, R.daily.y + 17, 13, '#f3e6c8', 'center', '700');
     text('Touche pour recevoir +' + d.reward + ' 🔥', W / 2, R.daily.y + 35, 13, '#e6c36e', 'center', '600');
-  } else text('Prochaine récompense quotidienne : demain', W / 2, R.daily.y + 24, 12, '#8a7f98', 'center', '500');
+  } else text('Prochaine récompense quotidienne : demain', W / 2, R.daily.y + 24, 12, '#d8cbb2', 'center', '600');
   const sect = (label, y) => {
-    ctx.strokeStyle = 'rgba(201,161,90,0.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(W - 24, y); ctx.stroke();
-    ctx.font = '700 12px Cinzel, Georgia, serif'; const tw = ctx.measureText(label).width + 22;
-    ctx.fillStyle = 'rgba(10,7,14,0.92)'; ctx.fillRect(W / 2 - tw / 2, y - 9, tw, 18); text(label, W / 2, y, 12, '#e6c36e', 'center', '700');
+    const tww = tw(label, 14) + 26;
+    ctx.strokeStyle = 'rgba(201,161,90,0.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(24, y); ctx.lineTo(W / 2 - tww / 2, y); ctx.moveTo(W / 2 + tww / 2, y); ctx.lineTo(W - 24, y); ctx.stroke();
+    text(label, W / 2, y, 14, '#e6c36e', 'center', '700');
   };
-  sect('MODE MERGE', 330);
+  sect('Mode Merge', 330);
   const mtot = MLEVELS.reduce((q, l) => q + (save.mprog[l.id] || 0), 0);
   button(R.mstory, 'Aventure', mtot + '/' + MLEVELS.length * 3 + ' étoiles', true, '#2b4a3a');
   const mOK = (save.mprog[1] || 0) > 0;
   button(R.play, mOK ? '∞  Merge infini' : 'Merge infini · finis le niveau 1', mOK && save.best ? 'Record : vague ' + save.best : null, mOK, '#2f4a4a');
-  sect('TOWER DEFENSE', 442);
+  sect('Tower Defense', 442);
   button(R.story, 'Histoire', total + '/' + LEVELS.length * 3 + ' étoiles', true, '#7a2f2f');
   const infOK = !!save.infOpen || (save.prog[1] || 0) > 0;
   button(R.inf, infOK ? '∞  Abysse sans fin' : 'Abysse sans fin · finis le niveau 1', null, infOK, '#3a2f5a');
   button(R.ups, 'Améliorations', null, true, '#2f2a4a');
   button(R.shop, 'Boutique', null, true, '#2b3a4a');
   if (canBuyAny()) { ctx.beginPath(); ctx.arc(R.ups.x + R.ups.w - 8, R.ups.y + 8, 7, 0, 6.2832); ctx.fillStyle = '#e0503a'; ctx.fill(); }
-  text('Version de test · données locales', W / 2, 618, 11, '#5f566b', 'center', '500');
+  text('Version de test · données locales', W / 2, 618, 11, '#b3a8c0', 'center', '600');
 }
 
 /* ---------- Carte de l'histoire ---------- */
@@ -1299,13 +1349,15 @@ return { start, drawScene, update, down, move, up, cancel() { drag = null; }, ge
 })();
 
 /* ---------- Boucle principale ---------- */
+let logoImg = null; try { if (window.__LOGO) { logoImg = new Image(); logoImg.src = window.__LOGO; } } catch (e) {}
 let splashImg = null; try { if (window.__SPLASH) { splashImg = new Image(); splashImg.src = window.__SPLASH; } } catch (e) {}
-function drawLoading() {
+function drawLoading() { GOTH = true; try { drawLoading0(); } finally { } }
+function drawLoading0() {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#120c1a'); g.addColorStop(1, '#07050a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   if (splashImg && splashImg.complete && splashImg.naturalWidth) { coverImage(splashImg, 0, 0, W, H); const sg = ctx.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, 'rgba(7,5,10,0.55)'); sg.addColorStop(0.5, 'rgba(7,5,10,0.25)'); sg.addColorStop(1, 'rgba(7,5,10,0.8)'); ctx.fillStyle = sg; ctx.fillRect(0, 0, W, H); }
   const k = artTotal ? (artTotal - artPending) / artTotal : 0, shown = Math.min(1, Math.max(k * 0.92 + (mapDone ? 0.04 : 0) + (fontsDone ? 0.04 : 0), 0));
-  if (art['logo.png']) { const lw = 300, lh = lw * art['logo.png'].height / art['logo.png'].width; ctx.drawImage(art['logo.png'], W / 2 - lw / 2, 262 - lh / 2, lw, lh); } else { ctx.save(); ctx.shadowColor = 'rgba(230,195,110,0.55)'; ctx.shadowBlur = 24; text('MELDKEEP', W / 2, 250, 44, '#e6c36e', 'center', '800'); ctx.restore(); }
-  text('Fusionne · Défends · Survis', W / 2, 352, 13, '#f3e6c8', 'center', '600');
+  const LG = art['logo.png'] || (logoImg && logoImg.complete && logoImg.naturalWidth ? logoImg : null); if (LG) { const lw = 300, lh = lw * LG.height / LG.width; ctx.drawImage(LG, W / 2 - lw / 2, 262 - lh / 2, lw, lh); } else { ctx.save(); ctx.shadowColor = 'rgba(230,195,110,0.55)'; ctx.shadowBlur = 24; text('MELDKEEP', W / 2, 250, 44, '#e6c36e', 'center', '800'); ctx.restore(); }
+  text('Fusionne · Défends · Survis', W / 2, 352, 15, '#f3e6c8', 'center', '600');
   const bx = 50, by = 400, bw = W - 100, bh = 14;
   ctx.fillStyle = 'rgba(0,0,0,0.6)'; rr(bx, by, bw, bh, 7); ctx.fill();
   if (shown > 0.01) { const gr = ctx.createLinearGradient(bx, 0, bx + bw, 0); gr.addColorStop(0, '#a8742a'); gr.addColorStop(1, '#f0d27a'); ctx.fillStyle = gr; rr(bx + 1.5, by + 1.5, Math.max(10, (bw - 3) * shown), bh - 3, 5.5); ctx.fill(); }
