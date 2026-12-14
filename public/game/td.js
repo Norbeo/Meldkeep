@@ -229,7 +229,7 @@ class TDGame {
 
   choose(i) {
     if (this.state !== 'choose' || !this.choices[i]) return false;
-    this.choices[i].apply(this); this.choices = []; this.startWave(); return true;
+    (this.picked = this.picked || []).push(this.choices[i].id); this.choices[i].apply(this); this.choices = []; this.startWave(); return true;
   }
 
   /* ---------- Unités ---------- */
