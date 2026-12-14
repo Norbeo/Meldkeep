@@ -1242,7 +1242,7 @@ function fontPick(capPx) {                       // atlas assez fin pour la dens
   const need = capPx * dpr * scale; return need <= 30 ? 's' : need <= 60 ? 'm' : 'l';
 }
 function bmOK(size) { return BMON && art['font_s.png'] && art['font_m.png'] && art['font_l.png'] && size * 0.74 * dpr * scale >= 10.5; }
-let BMON = true;
+let BMON = false;   // police peinte désactivée en attendant des planches au style unique
 function fbWidth(ch, size) { ctx.font = '700 ' + size + 'px Cinzel, Georgia, serif'; return ctx.measureText(ch).width + 1; }
 function bmWidth(s, size) {
   const cap = size * 0.74, F = FONTM[fontPick(cap)], k = cap / F.h; let w = 0;
