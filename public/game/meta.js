@@ -21,13 +21,13 @@ const UPGRADES = [
     desc: l => '+' + 4 * l + ' % de vitesse d’attaque',
     apply: (g, l) => { g.mods.rate *= 1 + 0.04 * l; } },
   { id: 'disc',  name: 'Marchand rusé',     icon: '💰', max: 6,  base: 35,  grow: 1.6,
-    desc: l => '−' + 3 * l + ' % sur le prix des invocations',
+    desc: l => '−' + 3 * l + ' % prix des invocations',
     apply: (g, l) => { g.mods.disc += 0.03 * l; } },
   { id: 'luck',  name: 'Chance du nécromancien', icon: '🍀', max: 5, base: 60, grow: 1.7,
     desc: l => '+' + 3 * l + ' % de fusion bonus',
     apply: (g, l) => { g.mods.luck += 0.03 * l; } },
   { id: 'champ', name: 'Champion de départ', icon: '🛡️', max: 3, base: 150, grow: 2.6,
-    desc: l => 'Départ avec un champion niv. ' + (l + 1),
+    desc: l => 'Champion niv. ' + (l + 1) + ' au départ',
     apply: (g, l) => { g.addUnit(g.randomType(), l + 1); } },
 ];
 const upCost = (u, lvl) => Math.round(u.base * Math.pow(u.grow, lvl));   // coût pour passer de lvl à lvl+1
@@ -37,9 +37,9 @@ const PRODUCTS = [
   { id: 'pack_s', name: 'Bourse de cendres', price: '0,99 €', icon: '🪙', cendres: 150,
     desc: '150 Cendres' },
   { id: 'pack_l', name: 'Coffre du seigneur', price: '2,99 €', icon: '🧰', cendres: 600,
-    desc: '600 Cendres (meilleur prix)' },
+    desc: '600 Cendres · meilleur prix' },
   { id: 'vip',    name: 'Pass Seigneur', price: '4,99 €', icon: '👑', vip: true,
-    desc: '+50 % de Cendres · pubs sans attente · 2 champions gratuits par vague' },
+    desc: '+50 % de Cendres, pubs sans attente, 2 champions offerts par vague' },
 ];
 
 const DAILY = [20, 30, 40, 50, 60, 80, 150];   // récompense par jour de série (7 jours)
