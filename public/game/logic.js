@@ -84,6 +84,7 @@ class Game {
     this.wallMax = CFG.WALL_HP; this.wall = this.wallMax;
     this.gold = CFG.START_GOLD;
     this.summons = 0; this.merges = 0; this.kills = 0; this.time = 0;
+    this.combo = 0; this.lastMerge = -99;
     this.board = Array.from({ length: CFG.ROWS }, () => Array(CFG.COLS).fill(null));
     this.enemies = []; this.fx = [];
     this.spawnQ = []; this.spawnT = 0; this.spawnGap = 1;
@@ -229,6 +230,9 @@ class Game {
       b.lvl = nl; b.cd = 0.3; b.kick = 0.25;
       this.merges++;
       this.fx.push({ k: 'merge', r: r2, c: c2, t: 0, life: 0.45 });
+      /* Combo : enchaîner les fusions (moins de 2,5 s entre chacune) rapporte de l'or à partir de la 3e */
+      this.combo = (this.time - this.lastMerge < 2.5) ? this.combo + 1 : 1; this.lastMerge = this.time;
+      if (this.combo >= 3) { const bonus = Math.min(6, this.combo - 2); this.gold += bonus; this.fx.push({ k: 'combo', r: r2, c: c2, t: 0, life: 0.95, n: this.combo, b: bonus }); }
       return 'merge';
     }
     this.board[r1][c1] = b; this.board[r2][c2] = a;

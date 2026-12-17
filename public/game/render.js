@@ -1270,7 +1270,14 @@ function drawFx() {
     } else if (f.k === 'merge') {
       const p = cellCenter(f.r, f.c);
       ctx.globalAlpha = 1 - k; ctx.strokeStyle = '#f3d98a'; ctx.lineWidth = 4 * (1 - k) + 1;
-      ctx.beginPath(); ctx.arc(p.x, p.y, 12 + 40 * k, 0, 6.2832); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 12 + 40 * k, 0, 6.2832); ctx.stroke();
+      ctx.fillStyle = '#ffe9a0'; for (let i = 0; i < 8; i++) { const an = i * 0.7854 + 0.3, d = 14 + 34 * k; ctx.fillRect(p.x + Math.cos(an) * d - 2, p.y + Math.sin(an) * d - 2, 4, 4); }
+      const mu = game.board[f.r] && game.board[f.r][f.c];
+      if (mu) text('Niv. ' + mu.lvl, p.x, p.y - 26 - 22 * k, 13, '#fff1b0', 'center', '800');
+      ctx.globalAlpha = 1;
+    } else if (f.k === 'combo') {
+      const p = cellCenter(f.r, f.c); ctx.globalAlpha = Math.max(0, 1 - k * k);
+      text('Combo x' + f.n + '  +' + f.b + ' 🪙', p.x, p.y - 52 - 26 * k, 14, '#ffd75a', 'center', '800'); ctx.globalAlpha = 1;
     } else if (f.k === 'pop') {
       const x = f.c * CW + CW / 2, y = LANE_Y + f.y * K;
       ctx.globalAlpha = 1 - k; ctx.fillStyle = '#e6c36e';
