@@ -48,7 +48,7 @@ const DAILY = [20, 30, 40, 50, 60, 80, 150];   // récompense par jour de série
 
 function defaultSave() {
   return { v: 2, cendres: 0, ups: {}, best: 0, vip: false, runs: 0, daily: { last: '', streak: 0 },
-    prog: {}, mprog: {}, dt: {}, set: { sfx: true, mus: true, vib: true }, tut: false, spellUsed: false, seen: {}, infOpen: false, starter: false, q: null };
+    prog: {}, mprog: {}, dt: {}, set: { sfx: true, mus: true, vib: true }, tut: false, spellUsed: false, seen: {}, infOpen: false, starter: false, q: null, st: { merges: 0, kills: 0 }, ach: {} };
 }
 function sanitize(raw) {
   const s = defaultSave();
@@ -66,6 +66,8 @@ function sanitize(raw) {
   if (raw.set && typeof raw.set === 'object') for (const k of ['sfx', 'mus', 'vib']) if (raw.set[k] === false) s.set[k] = false;
   s.tut = !!raw.tut; s.spellUsed = !!raw.spellUsed; s.infOpen = !!raw.infOpen; s.starter = !!raw.starter;
   s.q = sanitizeQuests(raw.q);
+  if (raw.st && typeof raw.st === 'object') { s.st.merges = Math.max(0, Math.floor(+raw.st.merges || 0)); s.st.kills = Math.max(0, Math.floor(+raw.st.kills || 0)); }
+  if (raw.ach && typeof raw.ach === 'object') for (const a of ACHS) if (raw.ach[a.id]) s.ach[a.id] = 1;
   if (raw.seen && typeof raw.seen === 'object') for (const k of Object.keys(raw.seen)) if (/^[a-z]{2,12}$/.test(k)) s.seen[k] = 1;
   if (raw.daily && typeof raw.daily === 'object') {
     s.daily.last = typeof raw.daily.last === 'string' ? raw.daily.last : '';
@@ -179,8 +181,31 @@ function questBadge(save, today) {
   return q.list.some(questReady) || (!q.bonus && q.list.every(x => x.c));
 }
 
+
+/* ---------- Succès : objectifs à long terme, récompensés en Cendres ---------- */
+const levelsDone = save => { let n = 0; for (let i = 1; i <= 40; i++) { if ((save.prog[i] || 0) > 0) n++; if ((save.mprog[i] || 0) > 0) n++; } return n; };
+const ACHS = [
+  { id: 'fus50',   name: 'Apprenti fusionneur',  desc: 'Fusionne 50 défenseurs',          goal: 50,   reward: 30,  val: s => s.st.merges },
+  { id: 'fus500',  name: 'Maître des fusions',   desc: 'Fusionne 500 défenseurs',         goal: 500,  reward: 120, val: s => s.st.merges },
+  { id: 'kill300', name: 'Chasseur de morts',    desc: 'Vaincs 300 ennemis',              goal: 300,  reward: 30,  val: s => s.st.kills },
+  { id: 'kill3k',  name: 'Fléau des ténèbres',   desc: 'Vaincs 3 000 ennemis',            goal: 3000, reward: 120, val: s => s.st.kills },
+  { id: 'lvl3',    name: 'Défenseur du royaume', desc: 'Termine 3 niveaux',               goal: 3,    reward: 40,  val: levelsDone },
+  { id: 'lvl10',   name: 'Gardien du trône',     desc: 'Termine 10 niveaux',              goal: 10,   reward: 100, val: levelsDone },
+  { id: 'runs25',  name: 'Increvable',           desc: 'Joue 25 parties',                 goal: 25,   reward: 50,  val: s => s.runs },
+  { id: 'wave20',  name: 'Au-delà de la nuit',   desc: 'Atteins la vague 20 en mode infini', goal: 20, reward: 80,  val: s => s.best },
+];
+const achVal = (save, a) => Math.min(a.goal, a.val(save) || 0);
+const achReady = (save, a) => !save.ach[a.id] && (a.val(save) || 0) >= a.goal;
+function claimAch(save, id) {
+  const a = ACHS.find(x => x.id === id); if (!a || !achReady(save, a)) return 0;
+  save.ach[id] = 1; const r = Math.round(a.reward * (save.vip ? 1.5 : 1)); save.cendres += r; return r;
+}
+const achBadge = save => ACHS.some(a => achReady(save, a));
+function statsAdd(save, merges, kills) { save.st.merges += Math.max(0, merges | 0); save.st.kills += Math.max(0, kills | 0); }
+
 root.MTMeta = { UPGRADES, PRODUCTS, DAILY, upCost, defaultSave, sanitize, applyMeta, cendresFor,
   buyUpgrade, buyProduct, dailyStatus, claimDaily, dayAdd,
-  QREWARD, QBONUS, questsFor, questText, questProgress, questReady, claimQuest, claimQuestBonus, questDouble, questBadge };
+  QREWARD, QBONUS, questsFor, questText, questProgress, questReady, claimQuest, claimQuestBonus, questDouble, questBadge,
+  ACHS, achVal, achReady, claimAch, achBadge, statsAdd };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.MTMeta;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -12,6 +12,7 @@ import '@fontsource/fira-sans/latin-700.css';
 import { Capacitor } from '@capacitor/core';
 import { AdMob, AdmobConsentStatus, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { Purchases } from '@revenuecat/purchases-capacitor';
+import { LocalNotifications } from '@capacitor/local-notifications';
 
 /* ----- À REMPLIR AVANT LA SORTIE ----- */
 const CONFIG = {
@@ -93,5 +94,19 @@ async function restore() {
   return { vip: !!customerInfo.entitlements.active[CONFIG.vipEntitlement], starter: bought.includes(CONFIG.products.starter) };
 }
 
-window.MTPlatform = { isNative, init, showRewarded, purchase, restore, price: id => prices[CONFIG.products[id]] || null };
+/* Rappel quotidien : une notification locale le lendemain à 18 h 30 (replanifiée à chaque partie, donc jamais
+   envoyée à un joueur actif). La permission n'est demandée qu'après une 1re partie terminée. */
+async function scheduleReminder() {
+  if (!isNative) return false;
+  try {
+    let st = await LocalNotifications.checkPermissions();
+    if (st.display === 'prompt' || st.display === 'prompt-with-rationale') st = await LocalNotifications.requestPermissions();
+    if (st.display !== 'granted') return false;
+    await LocalNotifications.cancel({ notifications: [{ id: 1 }] });
+    const at = new Date(); at.setDate(at.getDate() + 1); at.setHours(18, 30, 0, 0);
+    await LocalNotifications.schedule({ notifications: [{ id: 1, title: 'Meldkeep', body: 'Ta récompense du jour et tes missions t\u2019attendent, seigneur ! ⚔️', schedule: { at, allowWhileIdle: true } }] });
+    return true;
+  } catch (e) { return false; }
+}
+window.MTPlatform = { isNative, scheduleReminder, init, showRewarded, purchase, restore, price: id => prices[CONFIG.products[id]] || null };
 init();

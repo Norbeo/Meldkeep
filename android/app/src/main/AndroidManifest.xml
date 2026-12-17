@@ -44,6 +44,7 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- Identifiant publicitaire (obligatoire pour les pubs sur Android 13+) -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 </manifest>

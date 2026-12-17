@@ -25,9 +25,11 @@ const R = {
 };
 R.restore = { x: 100, y: 524, w: 160, h: 40 };
 R.reroll = { x: 60, y: 536, w: 240, h: 46 };
-R.quests = { x: 54, y: 8, w: 40, h: 40 };
+R.quests = { x: 54, y: 8, w: 40, h: 40 }; R.ach = { x: 100, y: 8, w: 40, h: 40 };
 R.offerYes = { x: 50, y: 396, w: 260, h: 46 }; R.offerNo = { x: 110, y: 448, w: 140, h: 36 };
 R.qBonus = { x: 246, y: 400, w: 84, h: 44 }; R.qDbl = { x: 40, y: 474, w: 280, h: 48 };
+const aCard = i => ({ x: 20, y: 78 + i * 56, w: 320, h: 50 });
+const aBtn = i => ({ x: 258, y: 78 + i * 56 + 6, w: 74, h: 38 });
 const qCard = i => ({ x: 20, y: 84 + i * 96, w: 320, h: 88 });
 const qBtn = i => ({ x: 246, y: 84 + i * 96 + 22, w: 84, h: 44 });
 R.pause = { x: 312, y: 44, w: 40, h: 28 };
@@ -144,6 +146,8 @@ function afterRun(G, won) {
   const add = { merges: (G.merges || 0) - d.merges, kills: (G.kills || 0) - d.kills, summons: (G.summons || 0) - d.summons };
   d.merges = G.merges || 0; d.kills = G.kills || 0; d.summons = G.summons || 0;
   M.questProgress(save, localDay(), add, G.wave || 0, !G._qRun); G._qRun = true;
+  M.statsAdd(save, add.merges, add.kills);
+  if (window.MTPlatform && window.MTPlatform.scheduleReminder) window.MTPlatform.scheduleReminder();
   if (won && !save.starter && !save.seen.offer) offerPending = true;
 }
 function settle() {      // crédite les Cendres de la partie
@@ -842,7 +846,9 @@ function drawMenu0() {
   button(R.gear, '⚙', null, true, '#2f2a4a');
   button(R.quests, '📜', null, true, '#2f2a4a');
   if (M.questBadge(save, localDay())) { ctx.beginPath(); ctx.arc(R.quests.x + R.quests.w - 5, R.quests.y + 6, 6, 0, 6.2832); ctx.fillStyle = '#e0503a'; ctx.fill(); }
-  if (save.vip) text('👑 Pass Seigneur', 102, 22, 12, '#e6c36e', 'left', '700');
+  button(R.ach, '🏆', null, true, '#2f2a4a');
+  if (M.achBadge(save)) { ctx.beginPath(); ctx.arc(R.ach.x + R.ach.w - 5, R.ach.y + 6, 6, 0, 6.2832); ctx.fillStyle = '#e0503a'; ctx.fill(); }
+  if (save.vip) text('👑 Pass Seigneur', 150, 22, 12, '#e6c36e', 'left', '700');
   if (art['logo.png']) { const lw = 270, lh = lw * art['logo.png'].height / art['logo.png'].width; ctx.drawImage(art['logo.png'], W / 2 - lw / 2, 150 - lh / 2 - 12, lw, lh); } else text('MELDKEEP', W / 2, 128, 44, '#e6c36e', 'center', '800');
   text('Fusionne · Défends · Survis', W / 2, 232, 15, '#f3e6c8', 'center', '600');
   if (artPending > 0) text('Chargement des illustrations…', W / 2, 622, 11, '#9a8fa8', 'center', '500');
@@ -904,6 +910,27 @@ function tapQuests(p) {
   for (let i = 0; i < 3; i++) if (inRect(p, qBtn(i))) { const r = M.claimQuest(save, today, i); if (r) { persist(); track('quest_claim', { k: q.list[i].k }); toast('+' + r + ' 🔥 Cendres !'); buzz(20); } return; }
   if (inRect(p, R.qBonus)) { const r = M.claimQuestBonus(save, today); if (r) { persist(); track('quest_bonus', {}); toast('Bonus : +' + r + ' 🔥 !'); buzz(30); } return; }
   if (q.bonus && !q.dbl && inRect(p, R.qDbl)) startAd('questx2');
+}
+
+/* ---------- Succès ---------- */
+function drawAch() {
+  bg(); header('Succès'); ashes(W - 14, 28);
+  M.ACHS.forEach((a, i) => {
+    const r = aCard(i), done = !!save.ach[a.id], ready = M.achReady(save, a), v = M.achVal(save, a), pr = v / a.goal;
+    cframe(r.x, r.y, r.w, r.h, ready ? 'rgba(32,86,58,0.35)' : done ? 'rgba(230,195,110,0.12)' : null);
+    text(a.name, r.x + 14, r.y + 18, 12, done ? '#e6c36e' : '#f6e7bd', 'left', '700');
+    text(a.desc, r.x + 14, r.y + 33, 10, '#b9ad98', 'left', '500');
+    ctx.fillStyle = 'rgba(8,5,12,0.7)'; rr(r.x + 14, r.y + 40, 170, 5, 2.5); ctx.fill();
+    if (pr > 0) { ctx.fillStyle = done ? '#e6c36e' : '#4f8f5f'; rr(r.x + 14, r.y + 40, Math.max(5, 170 * pr), 5, 2.5); ctx.fill(); }
+    text(v + '/' + a.goal, r.x + 192, r.y + 46, 9, '#9a8fa8', 'left', '600');
+    if (done) text('✓ +' + a.reward, r.x + 296, r.y + 30, 11, '#e6c36e', 'center', '700');
+    else button(aBtn(i), ready ? '+' + Math.round(a.reward * (save.vip ? 1.5 : 1)) + ' 🔥' : a.reward + ' 🔥', null, ready, '#2b4a3a');
+  });
+  button(R.back, 'Retour', null, true, '#2f2a4a');
+}
+function tapAch(p) {
+  if (inRect(p, R.back)) { scene = 'menu'; return; }
+  M.ACHS.forEach((a, i) => { if (inRect(p, aBtn(i))) { const r = M.claimAch(save, a.id); if (r) { persist(); track('ach_claim', { id: a.id }); toast('Succès : +' + r + ' 🔥 !'); buzz(30); } } });
 }
 
 /* ---------- Offre de bienvenue (une seule fois) ---------- */
@@ -1455,6 +1482,7 @@ function draw(dt) {
   else if (scene === 'story') drawStory();
   else if (scene === 'settings') drawSettings();
   else if (scene === 'quests') { drawQuests(); if (ad) drawAd(); }
+  else if (scene === 'ach') drawAch();
   else if (scene === 'ups') drawUps();
   else if (scene === 'shop') { drawShop(); if (pay) drawPay(); }
   else if (scene === 'classic') { CL.drawScene(); if (ad) drawAd(); if (paused) drawPause(); }
@@ -1515,6 +1543,7 @@ function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX -
 function tapMenu(p) {
   if (offer) { tapOffer(p); return; }
   if (inRect(p, R.quests)) { scene = 'quests'; return; }
+  if (inRect(p, R.ach)) { scene = 'ach'; return; }
   if (inRect(p, R.daily)) { const d = M.dailyStatus(save, localDay()); if (d.can) { const g = M.claimDaily(save, localDay()); persist(); track('daily_claim', { reward: g }); toast('+' + g + ' 🔥 Cendres reçues !'); if (save.set.vib) buzz(20); } return; }
   if (inRect(p, R.gear)) { scene = 'settings'; resetArm = false; return; }
   if (inRect(p, R.story) || inRect(p, R.mstory)) { storyMode = inRect(p, R.mstory) ? 'merge' : 'td'; selLevel = Math.max(0, SL().findIndex(l => unlocked(l.id) && !(SP()[l.id] > 0))); if (selLevel < 0) selLevel = 0; scene = 'story'; return; }
@@ -1593,6 +1622,7 @@ cv.addEventListener('pointerdown', e => {
   if (scene === 'ups') { tapUps(p); return; }
   if (scene === 'shop') { tapShop(p); return; }
   if (scene === 'quests') { tapQuests(p); return; }
+  if (scene === 'ach') { tapAch(p); return; }
   if (ad) return;
   if (paused) { tapPause(p); return; }
   if ((scene === 'classic' ? CL.game.state : game.state) !== 'over' && (scene === 'classic' || (game.state !== 'win')) && inRect(p, R.pause)) { paused = true; return; }
