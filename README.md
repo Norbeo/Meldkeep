@@ -25,7 +25,7 @@ Sur le web (`npm run dev`), tout reste simulé, comme dans le prototype.
 ## À personnaliser avant la sortie (rien de tout cela n'est secret sauf mention)
 1. `capacitor.config.json` : `appId` (ex. `com.tonnom.mergetower`). Il ne pourra plus changer après publication.
 2. `src/platform.js` : `testing` -> `false`, vos identifiants d'unité de pub AdMob, vos clés publiques RevenueCat,
-   les identifiants de produits (`cendres_150`, `cendres_600`, `pass_seigneur`).
+   les identifiants de produits (`pack_conquerant`, `cendres_150`, `cendres_600`, `pass_seigneur`).
 3. `android/app/src/main/AndroidManifest.xml` : l'identifiant d'APPLICATION AdMob (celui de test est en place).
 4. `ios/App/App/Info.plist` : `GADApplicationIdentifier` et la liste complète des SKAdNetworkItems (liste Google).
 5. Icône et écran de lancement (outil : `@capacitor/assets`).
@@ -33,8 +33,8 @@ Sur le web (`npm run dev`), tout reste simulé, comme dans le prototype.
 
 ## Configuration RevenueCat
 1. Créer le projet, ajouter l'app Android et/ou iOS, coller les clés SDK dans `platform.js`.
-2. Créer 3 produits dans Google Play Console / App Store Connect : `cendres_150` et `cendres_600`
-   (consommables), `pass_seigneur` (non consommable).
+2. Créer 4 produits dans Google Play Console / App Store Connect : `cendres_150` et `cendres_600`
+   (consommables), `pass_seigneur` et `pack_conquerant` (non consommables ; ce dernier est l'offre de bienvenue à 1,99 €).
 3. Dans RevenueCat : un « entitlement » `vip` rattaché à `pass_seigneur`, et une « offering » courante contenant les 3 produits.
 Note : le jeu crédite les Cendres localement après l'achat. La sauvegarde étant dans l'appareil, elle est modifiable
 par un joueur déterminé ; une sauvegarde serveur vérifiée est un chantier ultérieur.

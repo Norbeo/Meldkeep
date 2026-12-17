@@ -34,6 +34,8 @@ const upCost = (u, lvl) => Math.round(u.base * Math.pow(u.grow, lvl));   // coû
 
 /* Boutique (achats SIMULÉS dans le prototype) */
 const PRODUCTS = [
+  { id: 'starter', name: 'Pack du Conquérant', price: '1,99 €', icon: '⚔️', cendres: 500, once: true,
+    desc: '500 Cendres + un champion niveau 2 au départ de chaque partie (achat unique)' },
   { id: 'pack_s', name: 'Bourse de cendres', price: '0,99 €', icon: '🪙', cendres: 150,
     desc: '150 Cendres' },
   { id: 'pack_l', name: 'Coffre du seigneur', price: '2,99 €', icon: '🧰', cendres: 600,
@@ -46,7 +48,7 @@ const DAILY = [20, 30, 40, 50, 60, 80, 150];   // récompense par jour de série
 
 function defaultSave() {
   return { v: 2, cendres: 0, ups: {}, best: 0, vip: false, runs: 0, daily: { last: '', streak: 0 },
-    prog: {}, mprog: {}, dt: {}, set: { sfx: true, mus: true, vib: true }, tut: false, spellUsed: false, seen: {}, infOpen: false };
+    prog: {}, mprog: {}, dt: {}, set: { sfx: true, mus: true, vib: true }, tut: false, spellUsed: false, seen: {}, infOpen: false, starter: false, q: null };
 }
 function sanitize(raw) {
   const s = defaultSave();
@@ -62,7 +64,8 @@ function sanitize(raw) {
   if (raw.mprog && typeof raw.mprog === 'object') for (let i = 1; i <= 40; i++) { const v = Math.min(3, Math.max(0, Math.floor(+raw.mprog[i] || 0))); if (v) s.mprog[i] = v; }
   if (raw.dt && typeof raw.dt === 'object') for (const k of Object.keys(raw.dt)) if (/^[mt]\d{1,2}$/.test(k)) { const v = Math.min(5, Math.max(0, Math.floor(+raw.dt[k] || 0))); if (v) s.dt[k] = v; }
   if (raw.set && typeof raw.set === 'object') for (const k of ['sfx', 'mus', 'vib']) if (raw.set[k] === false) s.set[k] = false;
-  s.tut = !!raw.tut; s.spellUsed = !!raw.spellUsed; s.infOpen = !!raw.infOpen;
+  s.tut = !!raw.tut; s.spellUsed = !!raw.spellUsed; s.infOpen = !!raw.infOpen; s.starter = !!raw.starter;
+  s.q = sanitizeQuests(raw.q);
   if (raw.seen && typeof raw.seen === 'object') for (const k of Object.keys(raw.seen)) if (/^[a-z]{2,12}$/.test(k)) s.seen[k] = 1;
   if (raw.daily && typeof raw.daily === 'object') {
     s.daily.last = typeof raw.daily.last === 'string' ? raw.daily.last : '';
@@ -74,6 +77,7 @@ function sanitize(raw) {
 /* Applique les améliorations achetées à une partie neuve (avant le premier tir). */
 function applyMeta(g, save) {
   for (const u of UPGRADES) { const l = save.ups[u.id] || 0; if (l > 0) u.apply(g, l); }
+  if (save.starter) g.addUnit(g.randomType(), 2);
   if (save.vip) g.adMax = 2, g.adLeft = 2;
 }
 
@@ -95,6 +99,7 @@ function buyUpgrade(save, id) {
 
 function buyProduct(save, id) {            // achat simulé : en vrai, appelé après validation du store
   const p = PRODUCTS.find(x => x.id === id); if (!p) return false;
+  if (p.once) { if (save[p.id]) return false; save[p.id] = true; save.cendres += p.cendres; return true; }
   if (p.vip) { if (save.vip) return false; save.vip = true; return true; }
   save.cendres += p.cendres; return true;
 }
@@ -112,7 +117,70 @@ function claimDaily(save, today) {
   return st.reward;
 }
 
+
+/* ---------- Missions quotidiennes : 3 par jour, mêmes pour tout le monde ce jour-là ---------- */
+const QPOOL = [
+  { k: 'merges',  txt: n => 'Fusionne ' + n + ' défenseurs',           n: [12, 20, 30] },
+  { k: 'kills',   txt: n => 'Vaincs ' + n + ' ennemis',                n: [60, 110, 180] },
+  { k: 'runs',    txt: n => 'Termine ' + n + ' parties',               n: [2, 3, 4] },
+  { k: 'summons', txt: n => 'Invoque ' + n + ' défenseurs',            n: [18, 30, 45] },
+  { k: 'wave',    txt: n => 'Atteins la vague ' + n + ' en une partie', n: [5, 8, 11] },
+];
+const QREWARD = 25, QBONUS = 40;
+function sanitizeQuests(q) {
+  if (!q || typeof q !== 'object' || typeof q.day !== 'string' || !Array.isArray(q.list)) return null;
+  const list = [];
+  for (const it of q.list.slice(0, 3)) {
+    if (!it || !QPOOL.some(x => x.k === it.k)) return null;
+    list.push({ k: it.k, n: Math.max(1, Math.min(999, Math.floor(+it.n || 1))), p: Math.max(0, Math.min(9999, Math.floor(+it.p || 0))), c: !!it.c });
+  }
+  if (list.length !== 3) return null;
+  return { day: q.day.slice(0, 10), list, bonus: !!q.bonus, dbl: !!q.dbl };
+}
+function qHash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function questsFor(save, today) {                 // crée les missions du jour si besoin
+  if (save.q && save.q.day === today) return save.q;
+  let h = qHash(today); const next = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; h ^= h >>> 16; return h >>> 0; };
+  const pool = QPOOL.slice(), list = [];
+  while (list.length < 3) { const d = pool.splice(next() % pool.length, 1)[0]; list.push({ k: d.k, n: d.n[next() % 3], p: 0, c: false }); }
+  save.q = { day: today, list, bonus: false, dbl: false };
+  return save.q;
+}
+const questText = it => QPOOL.find(x => x.k === it.k).txt(it.n);
+/* add = { merges, kills, summons } gagnés depuis le dernier envoi ; wave = vague atteinte ; runDone = une partie de plus */
+function questProgress(save, today, add, wave, runDone) {
+  const q = questsFor(save, today);
+  for (const it of q.list) {
+    if (it.c) continue;
+    if (it.k === 'wave') it.p = Math.max(it.p, wave | 0);
+    else if (it.k === 'runs') it.p += runDone ? 1 : 0;
+    else it.p += Math.max(0, add[it.k] | 0);
+  }
+}
+const questReady = it => !it.c && it.p >= it.n;
+function claimQuest(save, today, i) {
+  const q = questsFor(save, today), it = q.list[i];
+  if (!it || !questReady(it)) return 0;
+  it.c = true; const r = Math.round(QREWARD * (save.vip ? 1.5 : 1)); save.cendres += r; return r;
+}
+function claimQuestBonus(save, today) {
+  const q = questsFor(save, today);
+  if (q.bonus || !q.list.every(x => x.c)) return 0;
+  q.bonus = true; const r = Math.round(QBONUS * (save.vip ? 1.5 : 1)); save.cendres += r; return r;
+}
+function questDouble(save, today) {               // appelé après une pub récompensée : rejoue les gains du jour
+  const q = questsFor(save, today);
+  if (q.dbl || !q.bonus) return 0;
+  q.dbl = true; const r = Math.round((3 * QREWARD + QBONUS) * (save.vip ? 1.5 : 1)); save.cendres += r; return r;
+}
+function questBadge(save, today) {
+  const q = (save.q && save.q.day === today) ? save.q : null;
+  if (!q) return true;                            // nouvelles missions à découvrir
+  return q.list.some(questReady) || (!q.bonus && q.list.every(x => x.c));
+}
+
 root.MTMeta = { UPGRADES, PRODUCTS, DAILY, upCost, defaultSave, sanitize, applyMeta, cendresFor,
-  buyUpgrade, buyProduct, dailyStatus, claimDaily, dayAdd };
+  buyUpgrade, buyProduct, dailyStatus, claimDaily, dayAdd,
+  QREWARD, QBONUS, questsFor, questText, questProgress, questReady, claimQuest, claimQuestBonus, questDouble, questBadge };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.MTMeta;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -27,7 +27,7 @@ const CONFIG = {
   revenuecat: { android: '', ios: '' },
   vipEntitlement: 'vip',                 // nom de l'« entitlement » du Pass Seigneur dans RevenueCat
   // Correspondance : id interne du jeu -> identifiant du produit dans Google Play / App Store
-  products: { pack_s: 'cendres_150', pack_l: 'cendres_600', vip: 'pass_seigneur' },
+  products: { starter: 'pack_conquerant', pack_s: 'cendres_150', pack_l: 'cendres_600', vip: 'pass_seigneur' },
 };
 
 const platform = Capacitor.getPlatform();           // 'android' | 'ios' | 'web'
@@ -87,9 +87,10 @@ async function purchase(id) {
 }
 
 async function restore() {
-  if (!isNative || !CONFIG.revenuecat[platform]) return { vip: false };
+  if (!isNative || !CONFIG.revenuecat[platform]) return { vip: false, starter: false };
   const { customerInfo } = await Purchases.restorePurchases();
-  return { vip: !!customerInfo.entitlements.active[CONFIG.vipEntitlement] };
+  const bought = customerInfo.allPurchasedProductIdentifiers || [];
+  return { vip: !!customerInfo.entitlements.active[CONFIG.vipEntitlement], starter: bought.includes(CONFIG.products.starter) };
 }
 
 window.MTPlatform = { isNative, init, showRewarded, purchase, restore, price: id => prices[CONFIG.products[id]] || null };

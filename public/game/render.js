@@ -24,13 +24,19 @@ const R = {
   payOk: { x: 60, y: 366, w: 110, h: 44 }, payNo: { x: 190, y: 366, w: 110, h: 44 },
 };
 R.restore = { x: 100, y: 524, w: 160, h: 40 };
+R.reroll = { x: 60, y: 536, w: 240, h: 46 };
+R.quests = { x: 54, y: 8, w: 40, h: 40 };
+R.offerYes = { x: 50, y: 396, w: 260, h: 46 }; R.offerNo = { x: 110, y: 448, w: 140, h: 36 };
+R.qBonus = { x: 246, y: 400, w: 84, h: 44 }; R.qDbl = { x: 40, y: 474, w: 280, h: 48 };
+const qCard = i => ({ x: 20, y: 84 + i * 96, w: 320, h: 88 });
+const qBtn = i => ({ x: 246, y: 84 + i * 96 + 22, w: 84, h: 44 });
 R.pause = { x: 312, y: 44, w: 40, h: 28 };
 R.bon = { x: 266, y: 44, w: 40, h: 28 };
 const PM = { cont: { x: 70, y: 214, w: 220, h: 44 }, sfx: { x: 66, y: 272, w: 70, h: 38 }, mus: { x: 145, y: 272, w: 70, h: 38 }, vib: { x: 224, y: 272, w: 70, h: 38 }, redo: { x: 70, y: 330, w: 220, h: 44 }, quit: { x: 70, y: 386, w: 220, h: 44 } };
 const upRow = i => ({ x: 12, y: 82 + i * 71, w: 336, h: 68 });
 const upBuy = i => ({ x: 256, y: 82 + i * 71 + 17, w: 80, h: 34 });
-const prodCard = i => ({ x: 20, y: 104 + i * 118, w: 320, h: 104 });
-const prodBuy = i => ({ x: 246, y: 104 + i * 118 + 30, w: 84, h: 44 });
+const prodCard = i => ({ x: 20, y: 88 + i * 92, w: 320, h: 86 });
+const prodBuy = i => ({ x: 246, y: 88 + i * 92 + 21, w: 84, h: 44 });
 const cardRect = i => ({ x: 20, y: 132 + i * 132, w: 320, h: 124 });
 const setRow = i => ({ x: 24, y: 110 + i * 64, w: 312, h: 52 });
 const nodePos = i => { const row = Math.floor(i / 2), a = i % 2, col = row % 2 === 0 ? a : 1 - a; return { x: col ? 250 : 110, y: 96 + row * 52 }; };
@@ -117,6 +123,7 @@ let game = new TDGame({ map: MAPDATA.map });
 let scene = 'loading';        // 'loading' | 'menu' | 'story' | 'game' | 'ups' | 'shop' | 'settings'
 let speed = 1, drag = null, ad = null, pay = null, settled = false, selLevel = 0, sel = null, banner = null, wipe = 0;
 const toasts = [];
+let offerPending = false, offer = false;     // offre de bienvenue (une seule fois, après la première victoire)
 function noteRare(list, TY) {
   for (const u of list) { if (!u) continue; const T = TY[u.type]; if (T && T.rare && !save.seen[u.type]) { save.seen[u.type] = 1; persist(); if (scene === 'game') banner = { s: T.name, sub: 'Défenseur rare découvert !', t: 3 }; else toast('Défenseur rare : ' + T.name + ' !'); if (save.set.vib) buzz(30); break; } }
 }
@@ -130,6 +137,14 @@ function newGame(level) { if (artPending > 0) { toast('Chargement des illustrati
   game = new TDGame({ level: level || INFINITE, map: mapFor(ml[0], ml[1]) }); game.mapIdx = ml[0]; game.flip = ml[1]; game.spdMul = Math.max(0.45, Math.min(1.05, game.map.total / 1600)); M.applyMeta(game, save); game.tier = selTier; game.hpMul = DIFFS[selTier].hp;
   settled = false; drag = null; ad = null; sel = null; banner = null; scene = 'game'; speed = 1;
   track('run_start', { level: game.level.id, runs: save.runs, vip: save.vip });
+}
+/* Missions quotidiennes : on envoie ce qui a été fait depuis le dernier envoi ; offre de bienvenue après la 1re victoire. */
+function afterRun(G, won) {
+  const d = G._qd = G._qd || { merges: 0, kills: 0, summons: 0 };
+  const add = { merges: (G.merges || 0) - d.merges, kills: (G.kills || 0) - d.kills, summons: (G.summons || 0) - d.summons };
+  d.merges = G.merges || 0; d.kills = G.kills || 0; d.summons = G.summons || 0;
+  M.questProgress(save, localDay(), add, G.wave || 0, !G._qRun); G._qRun = true;
+  if (won && !save.starter && !save.seen.offer) offerPending = true;
 }
 function settle() {      // crédite les Cendres de la partie
   if (scene === 'classic') {
@@ -148,7 +163,7 @@ function settle() {      // crédite les Cendres de la partie
     const add = total - (g._paid || 0);
     if (add > 0) { save.cendres += add; g._paid = total; }
     if (!g._counted) { g._counted = true; save.runs++; }
-    persist(); track('run_end', { mode: 'merge', wave: g.wave, kills: g.kills, merges: g.merges, cendres: g._paid }); return;
+    afterRun(g, !!g.won); persist(); track('run_end', { mode: 'merge', wave: g.wave, kills: g.kills, merges: g.merges, cendres: g._paid }); return;
   }
   const L = game.level; let total;
   if (L.infinite) { total = M.cendresFor(game, save); save.best = Math.max(save.best, game.wave); }
@@ -166,7 +181,7 @@ function settle() {      // crédite les Cendres de la partie
   const add = total - (game._paid || 0);
   if (add > 0) { save.cendres += add; game._paid = total; }
   if (!game._counted) { game._counted = true; save.runs++; }
-  persist();
+  afterRun(game, game.state === 'win'); persist();
   track('run_end', { level: L.id, state: game.state, wave: game.wave, kills: game.kills, merges: game.merges, cendres: game._paid });
 }
 function startAd(kind) {
@@ -186,6 +201,8 @@ function grantAd(k) {
   const G = scene === 'classic' ? CL.game : game;
   if (k === 'champion') G.adReward();
   else if (k === 'revive') { if (G.revive()) settled = false; }
+  else if (k === 'reroll') { G.reroll(); }
+  else if (k === 'questx2') { const r = M.questDouble(save, localDay()); if (r) { persist(); toast('+' + r + ' 🔥 Cendres !'); } }
   else if (k === 'double') { if (!G._doubled) { G._doubled = true; save.cendres += G._paid; G._paid *= 2; persist(); } }
   buzz(20);
 }
@@ -749,14 +766,14 @@ function drawShop() {
   header('Boutique'); ashes(W - 14, 28);
   text(((window.MTPlatform && window.MTPlatform.isNative) ? 'Paiement via le store' : 'Achats SIMULÉS : aucun vrai paiement') + '', W / 2, 62, 11, '#e0a94f', 'center', '500');
   M.PRODUCTS.forEach((p, i) => {
-    const r = prodCard(i), owned = p.vip && save.vip;
-    cframe(r.x, r.y, r.w, r.h, p.vip ? 'rgba(230,195,110,0.22)' : null);
-    emoji(p.icon, r.x + 34, r.y + 52, 32);
-    text(p.name, r.x + 66, r.y + 30, 13, '#f6e7bd', 'left', '700');
-    wrap(p.desc, r.x + 66, r.y + 54, 160, 9, 15, '#e8e2d4', 'left');
-    button(prodBuy(i), owned ? 'Actif ✓' : (window.MTPlatform && window.MTPlatform.price(p.id)) || p.price, null, !owned, '#2b4a3a');
+    const r = prodCard(i), owned = (p.vip && save.vip) || (p.once && save[p.id]);
+    cframe(r.x, r.y, r.w, r.h, (p.vip || p.once) ? 'rgba(230,195,110,0.22)' : null);
+    emoji(p.icon, r.x + 34, r.y + 44, 30);
+    text(p.name, r.x + 62, r.y + 24, 13, '#f6e7bd', 'left', '700');
+    wrap(p.desc, r.x + 62, r.y + 44, 170, 9, 14, '#e8e2d4', 'left');
+    button(prodBuy(i), owned ? (p.once ? 'Acheté ✓' : 'Actif ✓') : (window.MTPlatform && window.MTPlatform.price(p.id)) || p.price, null, !owned, '#2b4a3a');
   });
-  wrap('Pas de pub imposée : les pubs ne sont proposées que contre une récompense.', W / 2, 480, 290, 11, 14, '#8b8098', 'center');
+  wrap('Pas de pub imposée : les pubs ne sont proposées que contre une récompense.', W / 2, 474, 290, 11, 14, '#8b8098', 'center');
   button(R.restore, 'Restaurer mes achats', null, true, '#2f2a4a');
   button(R.back, 'Retour', null, true, '#2f2a4a');
 }
@@ -771,7 +788,7 @@ function drawPay() {
 
 function drawChoose() {
   dim(0.78);
-  text('Vague ' + (game.wave - 1) + ' repoussée', W / 2, 82, 22, '#f3e6c8', 'center', '700');
+  text('Vague ' + game.wave + ' repoussée', W / 2, 82, 22, '#f3e6c8', 'center', '700');
   text('Choisis une bénédiction', W / 2, 112, 14, '#9a8fa8', 'center', '500');
   game.choices.forEach((b, i) => {
     const r = cardRect(i);
@@ -781,6 +798,7 @@ function drawChoose() {
     text(b.name, r.x + r.w / 2, y0 + 12, 19, '#e6c36e', 'center', '700');
     wrap(b.desc, r.x + r.w / 2, y0 + 24 + 8 + 8, r.w - 84, 13, 16);
   });
+  if (!game.rerolled) button(R.reroll, '📺 Autres bénédictions', null, true, '#2b4a3a');
 }
 function drawAd() {
   dim(0.9);
@@ -811,7 +829,7 @@ function starShape(x, y, r, fill, glow) {
 function starsRow(cx, y, n, r, gap, glow) { for (let i = 0; i < 3; i++) starShape(cx + (i - 1) * gap, y - (i === 1 ? 3 : 0), r, i < n, glow); }
 
 /* ---------- Menu ---------- */
-function drawMenu() { drawMenu0(); }
+function drawMenu() { drawMenu0(); if (offer) drawOffer(); }
 function drawMenu0() {
   bg();
   if (art['menu.jpg']) {
@@ -822,7 +840,9 @@ function drawMenu0() {
   }
   ashes(W - 14, 22);
   button(R.gear, '⚙', null, true, '#2f2a4a');
-  if (save.vip) text('👑 Pass Seigneur', 58, 22, 12, '#e6c36e', 'left', '700');
+  button(R.quests, '📜', null, true, '#2f2a4a');
+  if (M.questBadge(save, localDay())) { ctx.beginPath(); ctx.arc(R.quests.x + R.quests.w - 5, R.quests.y + 6, 6, 0, 6.2832); ctx.fillStyle = '#e0503a'; ctx.fill(); }
+  if (save.vip) text('👑 Pass Seigneur', 102, 22, 12, '#e6c36e', 'left', '700');
   if (art['logo.png']) { const lw = 270, lh = lw * art['logo.png'].height / art['logo.png'].width; ctx.drawImage(art['logo.png'], W / 2 - lw / 2, 150 - lh / 2 - 12, lw, lh); } else text('MELDKEEP', W / 2, 128, 44, '#e6c36e', 'center', '800');
   text('Fusionne · Défends · Survis', W / 2, 232, 15, '#f3e6c8', 'center', '600');
   if (artPending > 0) text('Chargement des illustrations…', W / 2, 622, 11, '#9a8fa8', 'center', '500');
@@ -852,6 +872,56 @@ function drawMenu0() {
   button(R.shop, 'Boutique', null, true, '#2b3a4a');
   if (canBuyAny()) { ctx.beginPath(); ctx.arc(R.ups.x + R.ups.w - 8, R.ups.y + 8, 7, 0, 6.2832); ctx.fillStyle = '#e0503a'; ctx.fill(); }
   text('Version de test · données locales', W / 2, 618, 11, '#b3a8c0', 'center', '600');
+}
+
+
+/* ---------- Missions du jour ---------- */
+function drawQuests() {
+  bg(); header('Missions'); ashes(W - 14, 28);
+  const today = localDay(), q = M.questsFor(save, today);
+  text('De nouvelles missions chaque jour', W / 2, 66, 11, '#e0a94f', 'center', '500');
+  q.list.forEach((it, i) => {
+    const r = qCard(i), ready = M.questReady(it), pr = Math.min(1, it.p / it.n);
+    cframe(r.x, r.y, r.w, r.h, ready ? 'rgba(32,86,58,0.35)' : null);
+    wrap(M.questText(it), r.x + 18, r.y + 26, 205, 13, 16, '#f6e7bd', 'left');
+    ctx.fillStyle = 'rgba(8,5,12,0.7)'; rr(r.x + 18, r.y + 54, 200, 10, 5); ctx.fill();
+    if (pr > 0) { ctx.fillStyle = it.c ? '#4f8f5f' : '#e6a43a'; rr(r.x + 18, r.y + 54, Math.max(10, 200 * pr), 10, 5); ctx.fill(); }
+    text(Math.min(it.p, it.n) + ' / ' + it.n + '  ·  +' + Math.round(M.QREWARD * (save.vip ? 1.5 : 1)) + ' 🔥', r.x + 18, r.y + 74, 10, '#c9bfa8', 'left', '600');
+    button(qBtn(i), it.c ? 'Reçu ✓' : 'Réclamer', null, ready, '#2b4a3a');
+  });
+  const allDone = q.list.every(x => x.c), b = { x: 20, y: 384, w: 320, h: 76 };
+  cframe(b.x, b.y, b.w, b.h, allDone && !q.bonus ? 'rgba(230,195,110,0.22)' : null);
+  text('Bonus : les 3 missions', b.x + 18, b.y + 26, 13, '#f6e7bd', 'left', '700');
+  text('+' + Math.round(M.QBONUS * (save.vip ? 1.5 : 1)) + ' 🔥', b.x + 18, b.y + 52, 13, '#e6c36e', 'left', '700');
+  button(R.qBonus, q.bonus ? 'Reçu ✓' : 'Réclamer', null, allDone && !q.bonus, '#2b4a3a');
+  if (q.bonus && !q.dbl) button(R.qDbl, '📺 Doubler les gains du jour', null, true, '#3a3a2b');
+  else if (q.dbl) text('Gains du jour doublés !', W / 2, R.qDbl.y + 24, 13, '#e6c36e', 'center', '700');
+  button(R.back, 'Retour', null, true, '#2f2a4a');
+}
+function tapQuests(p) {
+  if (inRect(p, R.back)) { scene = 'menu'; return; }
+  const today = localDay(), q = M.questsFor(save, today);
+  for (let i = 0; i < 3; i++) if (inRect(p, qBtn(i))) { const r = M.claimQuest(save, today, i); if (r) { persist(); track('quest_claim', { k: q.list[i].k }); toast('+' + r + ' 🔥 Cendres !'); buzz(20); } return; }
+  if (inRect(p, R.qBonus)) { const r = M.claimQuestBonus(save, today); if (r) { persist(); track('quest_bonus', {}); toast('Bonus : +' + r + ' 🔥 !'); buzz(30); } return; }
+  if (q.bonus && !q.dbl && inRect(p, R.qDbl)) startAd('questx2');
+}
+
+/* ---------- Offre de bienvenue (une seule fois) ---------- */
+function drawOffer() {
+  dim(0.88);
+  panel(30, 140, 300, 360);
+  text('Offre de bienvenue', W / 2, 176, 18, '#f3e6c8', 'center', '700');
+  emoji('⚔️', W / 2, 234, 46);
+  text('Pack du Conquérant', W / 2, 282, 16, '#e6c36e', 'center', '700');
+  wrap('500 Cendres pour renforcer ton armée + un champion niveau 2 au départ de chaque partie.', W / 2, 316, 230, 12, 16, '#d9ccb5');
+  text('Achat unique', W / 2, 372, 11, '#9a8fa8', 'center', '500');
+  const pr = (window.MTPlatform && window.MTPlatform.price('starter')) || '1,99 €';
+  button(R.offerYes, 'Voir l’offre · ' + pr, null, true, '#2b4a3a');
+  button(R.offerNo, 'Plus tard', null, true, '#2f2a4a');
+}
+function tapOffer(p) {
+  if (inRect(p, R.offerYes)) { offer = false; track('offer_open', {}); scene = 'shop'; return; }
+  if (inRect(p, R.offerNo)) { offer = false; track('offer_skip', {}); }
 }
 
 /* ---------- Carte de l'histoire ---------- */
@@ -1237,7 +1307,7 @@ function drawButtons() {
 }
 function drawChoose() {
   dim(0.78);
-  text('Vague ' + (game.wave - 1) + ' repoussée', W / 2, 82, 22, '#f3e6c8', 'center', '700');
+  text('Vague ' + game.wave + ' repoussée', W / 2, 82, 22, '#f3e6c8', 'center', '700');
   text('Choisis une bénédiction', W / 2, 112, 14, '#9a8fa8', 'center', '500');
   game.choices.forEach((b, i) => {
     const r = cardRect(i);
@@ -1247,6 +1317,7 @@ function drawChoose() {
     text(b.name, r.x + r.w / 2, y0 + 12, 19, '#e6c36e', 'center', '700');
     wrap(b.desc, r.x + r.w / 2, y0 + 24 + 8 + 8, r.w - 84, 13, 16);
   });
+  if (!game.rerolled) button(R.reroll, '📺 Autres bénédictions', null, true, '#2b4a3a');
 }
 function drawOver() {
   dim(0.84);
@@ -1321,7 +1392,7 @@ function down(p, e) {
     else if (inRect(p, R.home)) { if (game.level) { storyMode = 'merge'; selLevel = game.level.id - 1; scene = 'story'; } else scene = 'menu'; }
     return;
   }
-  if (game.state === 'choose') { game.choices.forEach((b, i) => { if (inRect(p, cardRect(i))) { game.choose(i); buzz(15); } }); return; }
+  if (game.state === 'choose') { if (!game.rerolled && inRect(p, R.reroll)) { startAd('reroll'); return; } game.choices.forEach((b, i) => { if (inRect(p, cardRect(i))) { game.choose(i); buzz(15); } }); return; }
   if (inRect(p, BTN.summon)) { if (game.summon()) buzz(10); return; }
   if (inRect(p, BTN.ad)) { if (game.adLeft > 0) startAd('champion'); return; }
   if (inRect(p, BTN.speed)) { speed = speed === 1 ? 2 : 1; return; }
@@ -1364,6 +1435,7 @@ function draw(dt) {
   else if (scene === 'menu') drawMenu();
   else if (scene === 'story') drawStory();
   else if (scene === 'settings') drawSettings();
+  else if (scene === 'quests') { drawQuests(); if (ad) drawAd(); }
   else if (scene === 'ups') drawUps();
   else if (scene === 'shop') { drawShop(); if (pay) drawPay(); }
   else if (scene === 'classic') { CL.drawScene(); if (ad) drawAd(); if (paused) drawPause(); }
@@ -1393,6 +1465,8 @@ let last = performance.now();
 function frame(ts) {
   const dt = Math.min(0.05, Math.max(0, (ts - last) / 1000)); last = ts;
   if (!paused) bonView = false;
+  if (scene === 'quests' && ad && !ad.pending) { ad.t -= dt; if (ad.t <= 0) finishAd(); }
+  if (scene === 'menu' && offerPending) { offerPending = false; offer = true; save.seen.offer = 1; persist(); }
   if (scene === 'loading') { loadT += dt; if ((artPending <= 0 && mapDone && fontsDone && loadT > 0.6) || loadT > 15) scene = 'menu'; }
   if (scene === 'classic') {
     if (!paused) CL.update(dt);
@@ -1419,6 +1493,8 @@ AUDIO.setSfx(save.set.sfx); AUDIO.setMusic(save.set.mus);
 /* ---------- Entrées tactiles / souris ---------- */
 function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
 function tapMenu(p) {
+  if (offer) { tapOffer(p); return; }
+  if (inRect(p, R.quests)) { scene = 'quests'; return; }
   if (inRect(p, R.daily)) { const d = M.dailyStatus(save, localDay()); if (d.can) { const g = M.claimDaily(save, localDay()); persist(); track('daily_claim', { reward: g }); toast('+' + g + ' 🔥 Cendres reçues !'); if (save.set.vib) buzz(20); } return; }
   if (inRect(p, R.gear)) { scene = 'settings'; resetArm = false; return; }
   if (inRect(p, R.story) || inRect(p, R.mstory)) { storyMode = inRect(p, R.mstory) ? 'merge' : 'td'; selLevel = Math.max(0, SL().findIndex(l => unlocked(l.id) && !(SP()[l.id] > 0))); if (selLevel < 0) selLevel = 0; scene = 'story'; return; }
@@ -1467,14 +1543,17 @@ function tapShop(p) {
   if (inRect(p, R.restore)) {
     if (!native) { toast('Rien à restaurer dans la version web'); return; }
     P.restore().then(r => {
-      if (r.vip && !save.vip) { save.vip = true; persist(); toast('Pass Seigneur restauré !'); }
-      else toast(r.vip ? 'Déjà à jour' : 'Aucun achat à restaurer');
+      let n = 0;
+      if (r.vip && !save.vip) { save.vip = true; n++; }
+      if (r.starter && !save.starter) { save.starter = true; n++; }       // le pack se restaure sans re-créditer les Cendres
+      if (n) { persist(); toast('Achats restaurés !'); }
+      else toast((r.vip || r.starter) ? 'Déjà à jour' : 'Aucun achat à restaurer');
     }).catch(() => toast('Restauration impossible'));
     return;
   }
   M.PRODUCTS.forEach(pr => {
     const i = M.PRODUCTS.indexOf(pr);
-    if (!inRect(p, prodBuy(i)) || (pr.vip && save.vip)) return;
+    if (!inRect(p, prodBuy(i)) || (pr.vip && save.vip) || (pr.once && save[pr.id])) return;
     if (!native) { pay = pr; return; }                       // web : modale d'achat simulé
     track('purchase_start', { id: pr.id });
     P.purchase(pr.id).then(r => {                            // natif : vrai achat via RevenueCat
@@ -1493,6 +1572,7 @@ cv.addEventListener('pointerdown', e => {
   if (scene === 'settings') { tapSettings(p); return; }
   if (scene === 'ups') { tapUps(p); return; }
   if (scene === 'shop') { tapShop(p); return; }
+  if (scene === 'quests') { tapQuests(p); return; }
   if (ad) return;
   if (paused) { tapPause(p); return; }
   if ((scene === 'classic' ? CL.game.state : game.state) !== 'over' && (scene === 'classic' || (game.state !== 'win')) && inRect(p, R.pause)) { paused = true; return; }
@@ -1507,7 +1587,7 @@ cv.addEventListener('pointerdown', e => {
     else if (inRect(p, R.home)) scene = L.infinite ? 'menu' : 'story';
     return;
   }
-  if (game.state === 'choose') { game.choices.forEach((b, i) => { if (inRect(p, cardRect(i))) { game.choose(i); if (save.set.vib) buzz(15); } }); return; }
+  if (game.state === 'choose') { if (!game.rerolled && inRect(p, R.reroll)) { startAd('reroll'); return; } game.choices.forEach((b, i) => { if (inRect(p, cardRect(i))) { game.choose(i); if (save.set.vib) buzz(15); } }); return; }
   if (inRect(p, BTN.summon)) { if (game.summon()) { if (save.set.vib) buzz(10); } else if (game.gold < game.summonCost()) toast('Pas assez d’or'); return; }
   if (inRect(p, BTN.spell)) {
     if (game.castSpell()) { save.spellUsed = true; if (save.set.vib) buzz(40); } else if (game.spellT > 0) toast('Sort en recharge : ' + Math.ceil(game.spellT) + ' s');

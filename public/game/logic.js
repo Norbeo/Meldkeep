@@ -137,8 +137,19 @@ class Game {
     while (picks.length < 3 && pool.length) {
       picks.push(pool.splice(Math.floor(this.rng() * pool.length), 1)[0]);
     }
-    this.choices = picks;
+    this.choices = picks; this.rerolled = false;
     this.state = 'choose';
+  }
+
+  /* Relance des 3 bénédictions (récompense d'une pub) : une seule fois par écran de choix. */
+  reroll() {
+    if (this.state !== 'choose' || this.rerolled) return false;
+    const cur = new Set(this.choices.map(b => b.id));
+    let pool = BONUSES.filter(b => b.ok(this) && !cur.has(b.id));
+    if (pool.length < 3) pool = BONUSES.filter(b => b.ok(this));
+    const picks = [];
+    while (picks.length < 3 && pool.length) picks.push(pool.splice(Math.floor(this.rng() * pool.length), 1)[0]);
+    this.choices = picks; this.rerolled = false; this.rerolled = true; return true;
   }
 
   choose(i) {
