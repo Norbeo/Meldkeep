@@ -1428,9 +1428,21 @@ function drawLoading0() {
   ctx.strokeStyle = 'rgba(230,195,110,0.7)'; ctx.lineWidth = 1.5; rr(bx, by, bw, bh, 7); ctx.stroke();
   text('Chargement des illustrations… ' + Math.round(shown * 100) + ' %', W / 2, by + 36, 12, '#9a8fa8', 'center', '500');
 }
+/* ---------- Secousses d'écran (désactivées avec « Vibrations ») : mur touché, fusion ---------- */
+let shakeA = 0, pv = { g: null, wall: 0, merges: 0 };
+function juice(dt) {
+  const G = scene === 'classic' ? CL.game : scene === 'game' ? game : null;
+  if (!G || paused) { pv.g = null; shakeA = 0; return; }
+  if (pv.g !== G) { pv = { g: G, wall: G.wall, merges: G.merges }; return; }
+  if (G.wall < pv.wall) shakeA = Math.max(shakeA, Math.min(8, 3 + (pv.wall - G.wall) * 0.8));
+  if (G.merges > pv.merges) shakeA = Math.max(shakeA, 2.4);
+  pv.wall = G.wall; pv.merges = G.merges;
+  shakeA = Math.max(0, shakeA - dt * 24);
+}
 function draw(dt) {
   ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
-  ctx.fillStyle = '#07050a'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#07050a'; ctx.fillRect(-30, -30, W + 60, H + 60);
+  if (shakeA > 0.05 && save.set.vib) ctx.translate((Math.random() - 0.5) * 2 * shakeA, (Math.random() - 0.5) * 2 * shakeA);
   if (scene === 'loading') drawLoading();
   else if (scene === 'menu') drawMenu();
   else if (scene === 'story') drawStory();
@@ -1483,6 +1495,7 @@ function frame(ts) {
     if ((game.state === 'over' || game.state === 'win') && !settled) { settled = true; settle(); if (save.set.vib) buzz(60); }
     if (!save.tut && game.level.id === 1 && game.merges >= 1 && (save.spellUsed || game.wave >= 4)) { save.tut = true; persist(); }
   }
+  juice(dt);
   draw(dt);
   requestAnimationFrame(frame);
 }

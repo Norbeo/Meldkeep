@@ -23,7 +23,7 @@ Sur le web (`npm run dev`), tout reste simulé, comme dans le prototype.
 - `npm run sim` : simulation d'équilibrage (le bot joue des centaines de parties)
 
 ## À personnaliser avant la sortie (rien de tout cela n'est secret sauf mention)
-1. `capacitor.config.json` : `appId` (ex. `com.tonnom.mergetower`). Il ne pourra plus changer après publication.
+1. `capacitor.config.json` : `appId` (défini : `com.norbeo.meldkeep`). Il ne pourra plus changer après publication.
 2. `src/platform.js` : `testing` -> `false`, vos identifiants d'unité de pub AdMob, vos clés publiques RevenueCat,
    les identifiants de produits (`pack_conquerant`, `cendres_150`, `cendres_600`, `pass_seigneur`).
 3. `android/app/src/main/AndroidManifest.xml` : l'identifiant d'APPLICATION AdMob (celui de test est en place).

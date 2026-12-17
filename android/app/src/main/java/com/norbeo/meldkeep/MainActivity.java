@@ -1,4 +1,4 @@
-package com.example.mergetower;
+package com.norbeo.meldkeep;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
