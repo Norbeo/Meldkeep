@@ -1263,12 +1263,37 @@ function drawOver() {
   if (!game._doubled && gain > 0) button(R.dbl, '📺 Doubler les Cendres', '+' + gain + ' 🔥', true, '#3a3a2b');
   button(R.retry, 'Rejouer', null, true, '#7a2f2f'); button(R.home, game.level ? 'Carte' : 'Menu', null, true, '#2f2a4a');
 }
+/* Trouve une paire d'unités fusionnables sur le plateau (pour guider le premier joueur). */
+function mergePair() {
+  const cells = [];
+  for (let r = 0; r < CFG.ROWS; r++) for (let c = 0; c < CFG.COLS; c++) if (game.board[r][c]) cells.push({ r, c, u: game.board[r][c] });
+  for (let i = 0; i < cells.length; i++) for (let j = i + 1; j < cells.length; j++) if (game.canMerge(cells[i].u, cells[j].u)) return [cells[i], cells[j]];
+  return null;
+}
+function pulseRing(x, y, rx, ry, t) {
+  ctx.save(); ctx.globalAlpha = 0.45 + 0.45 * Math.sin(t / 170); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 3;
+  rr(x - rx, y - ry, rx * 2, ry * 2, 12); ctx.stroke(); ctx.restore();
+}
+/* Aide du premier joueur : disparaît définitivement après la toute première fusion (save.seen.mergetut). */
 function drawHint() {
-  if (game.state === 'play' && game.merges === 0 && game.summons >= 2 && game.wave <= 3) {
-    plate(40, 268, 280, 64, 'rgba(8,5,12,0.78)'); wrap('Glisse deux unités identiques l’une sur l’autre pour les fusionner', W / 2, 291, 240, 13, 17);
-  } else if (game.summons === 0 && game.wave === 1) {
-    plate(40, 268, 280, 64, 'rgba(8,5,12,0.78)'); wrap('Appuie sur « Invoquer » pour placer tes premiers défenseurs', W / 2, 291, 240, 13, 17);
+  if (game.state !== 'play' || save.seen.mergetut) return;
+  const t = performance.now(), pair = mergePair();
+  let msg = null, btn = false;
+  if (game.summons === 0 && game.wave === 1) { msg = 'Appuie sur « Invoquer » pour placer tes premiers défenseurs'; btn = true; }
+  else if (game.merges === 0 && pair) {
+    msg = 'Glisse un défenseur sur son jumeau pour les fusionner';
+    const a = cellCenter(pair[0].r, pair[0].c), b = cellCenter(pair[1].r, pair[1].c);
+    pulseRing(a.x, a.y, CW / 2 - 3, CH / 2 - 3, t); pulseRing(b.x, b.y, CW / 2 - 3, CH / 2 - 3, t);
+    const k = (t % 1700) / 1700, e = k < 0.15 ? 0 : k > 0.85 ? 1 : (k - 0.15) / 0.7;
+    ctx.save(); ctx.globalAlpha = 0.9; ctx.setLineDash([5, 7]); ctx.strokeStyle = 'rgba(255,226,122,0.7)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.restore();
+    emoji('👆', a.x + (b.x - a.x) * e + 6, a.y + (b.y - a.y) * e + 12, 26);
+  } else if (game.merges === 0 && game.summons >= 2 && game.wave <= 3) {
+    msg = 'Pas encore de jumeaux : invoque encore, il faut deux défenseurs identiques'; btn = game.gold >= game.summonCost();
   }
+  if (!msg) return;
+  plate(40, 312, 280, 56, 'rgba(8,5,12,0.82)'); wrap(msg, W / 2, 331, 250, 13, 17);
+  if (btn) pulseRing(BTN.summon.x + BTN.summon.w / 2, BTN.summon.y + BTN.summon.h / 2, BTN.summon.w / 2 + 3, BTN.summon.h / 2 + 3, t);
 }
 function start(L) { game = new Game(); M.applyMeta(game, save); game.level = L || null; game.tier = L ? selTier : 0; game.hpMul = DIFFS[game.tier].hp; game.won = false; game.stars = 0; drag = null; speed = 1; return game; }
 function drawScene() {
@@ -1280,6 +1305,7 @@ function update(dt) {
   if (ad) return;
   for (let i = 0; i < speed; i++) {
     game.update(dt);
+    if (!save.seen.mergetut && game.merges >= 1) { save.seen.mergetut = 1; persist(); }
     const L = game.level;
     if (L && !game.won && game.state !== 'over' && (game.wave > L.waves || (game.state === 'choose' && game.wave >= L.waves))) {
       const r = game.wall / game.wallMax; game.won = true; game.stars = r >= 0.8 ? 3 : r >= 0.4 ? 2 : 1; game.state = 'over'; break;

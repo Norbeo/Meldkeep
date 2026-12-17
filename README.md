@@ -1,4 +1,4 @@
-# Merge & Tower — projet Capacitor (étape 4)
+# Meldkeep — projet Capacitor (étape 4)
 
 Le jeu (HTML5/Canvas) est emballé en application Android et iOS avec Capacitor.
 Pubs récompensées : AdMob. Achats : RevenueCat. Consentement RGPD : UMP (inclus dans le plugin AdMob).

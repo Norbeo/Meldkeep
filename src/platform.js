@@ -5,6 +5,10 @@
    Sur le web, ce fichier ne fait rien : le jeu garde ses pubs/achats simulés.
    Le jeu l'utilise via window.MTPlatform (voir public/game/render.js).
    ============================================================ */
+/* Police embarquée : le jeu fonctionne hors ligne et aucune requête n'est envoyée à Google Fonts (RGPD). */
+import '@fontsource/fira-sans/latin-500.css';
+import '@fontsource/fira-sans/latin-600.css';
+import '@fontsource/fira-sans/latin-700.css';
 import { Capacitor } from '@capacitor/core';
 import { AdMob, AdmobConsentStatus, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { Purchases } from '@revenuecat/purchases-capacitor';
